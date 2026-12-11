@@ -161,7 +161,19 @@ describe('Authentication & Route Guards — Slice B', () => {
 
     // Seed a cached bookings entry to verify logout clears user-specific queries
     queryClient.setQueryData(['bookings', 'me'], [{ id: 'secret-booking' }]);
-    await user.click(screen.getByRole('button', { name: /sign out/i }));
+
+    const accountBtn = screen.getByRole('button', { name: /account menu/i });
+    expect(accountBtn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(accountBtn);
+    expect(accountBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Normal User')).toBeInTheDocument();
+    expect(screen.getByText('user@venue.dev')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(accountBtn).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(accountBtn);
+    await user.click(screen.getByRole('menuitem', { name: /sign out/i }));
 
     await waitFor(() => {
       expect(queryClient.getQueryData(['bookings', 'me'])).toBeUndefined();
