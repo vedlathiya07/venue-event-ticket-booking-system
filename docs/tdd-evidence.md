@@ -32,5 +32,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle G — Authentication Middleware, Dual Transport & CSRF (`REQ-AUTH-04`)
 - **RED:** `tests/auth/middleware.integration.test.ts` — `npm run test:api` failed with 404 across all 4 tests (commit `dfb4597`).
-- **GREEN:** Implemented `createAuthenticateMiddleware` (Bearer + HttpOnly cookie, conflicting credential rejection, DB user lookup, CSRF Origin verification), `GET /api/auth/me`, and `POST /api/auth/logout`. `npm run test:api` passed (17/17).
+- **GREEN:** Implemented `createAuthenticateMiddleware` (Bearer + HttpOnly cookie, conflicting credential rejection, DB user lookup, CSRF Origin verification), `GET /api/auth/me`, and `POST /api/auth/logout`. `npm run test:api` passed (17/17) (commit `69a94f0`).
+
+### Cycle H — Administrator Authorization & Privilege Escalation (`REQ-AUTH-05`, `REQ-AUTH-02`)
+- **RED:** `tests/auth/rbac.integration.test.ts` — `npm run test:api` failed with missing `requireRole.js` (commit `0fcf996`).
+- **GREEN:** Implemented `requireRole` middleware checking DB-resolved `req.user.role`. `npm run test:api` passed (19/19).
 
