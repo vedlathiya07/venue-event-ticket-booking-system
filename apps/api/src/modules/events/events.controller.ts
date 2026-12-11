@@ -45,4 +45,14 @@ export class EventsController {
       next(err);
     }
   };
+
+  remove = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      const id = String(req.params.id ?? '');
+      this.service.deleteEvent(id);
+      res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  };
 }

@@ -71,5 +71,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle G — Event Updates (`REQ-EVT-05`)
 - **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 403` on `PUT /api/events/:id` (commit `1fbbd08`).
-- **GREEN:** Implemented `updateEventSchema` (omitting `availableSeats`), `EventsRepository.updateEvent`, and `PUT /api/events/:id`. `npm run test:api` passed (32/32).
+- **GREEN:** Implemented `updateEventSchema` (omitting `availableSeats`), `EventsRepository.updateEvent`, and `PUT /api/events/:id`. `npm run test:api` passed (32/32) (commit `c407a6c`).
+
+### Cycle H — Safe Event Deletion (`REQ-EVT-06`)
+- **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `404` on `DELETE /api/events/:id` (commit `07ff7f8`).
+- **GREEN:** Implemented transactional `EventsRepository.softDeleteEvent` (`BEGIN IMMEDIATE` checking `CONFIRMED` future bookings before setting `deleted_at`) and `DELETE /api/events/:id`. `npm run test:api` passed (34/34).
 

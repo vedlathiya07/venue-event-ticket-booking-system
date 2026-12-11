@@ -48,4 +48,8 @@ export class EventsService {
   updateEvent(id: string, input: UpdateEventInput): EventRecord {
     return this.repo.updateEvent(id, input, this.clock().toISOString());
   }
+
+  deleteEvent(id: string): void {
+    this.repo.softDeleteEvent(id, this.clock().toISOString());
+  }
 }

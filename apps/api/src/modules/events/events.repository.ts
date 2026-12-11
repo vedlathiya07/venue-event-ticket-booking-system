@@ -202,4 +202,35 @@ export class EventsRepository {
 
     return mapEventRow(updated);
   }
+
+  softDeleteEvent(id: string, nowIso: string): void {
+    const tx = this.db.transaction(() => {
+      const event = this.db
+        .prepare('SELECT id, event_date FROM events WHERE id = ? AND deleted_at IS NULL')
+        .get(id) as { id: string; event_date: string } | undefined;
+
+      if (!event) {
+        throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      }
+
+      if (event.event_date > nowIso) {
+        const activeBooking = this.db
+          .prepare("SELECT id FROM bookings WHERE event_id = ? AND status = 'CONFIRMED' LIMIT 1")
+          .get(id) as { id: string } | undefined;
+
+        if (activeBooking) {
+          throw conflict(
+            'EVENT_HAS_ACTIVE_BOOKINGS',
+            'Cannot delete an upcoming event that has confirmed bookings',
+          );
+        }
+      }
+
+      this.db
+        .prepare('UPDATE events SET deleted_at = ?, updated_at = ? WHERE id = ?')
+        .run(nowIso, nowIso, id);
+    });
+
+    tx.immediate();
+  }
 }
