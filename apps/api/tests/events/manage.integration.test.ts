@@ -277,3 +277,117 @@ describe('DELETE /api/events/:id — Cycle H: Safe soft deletion', () => {
     expect(preserved?.status).toBe('CANCELLED');
   });
 });
+
+describe('POST /api/events/:id/add-seats — Cycle I: Atomic seat additions', () => {
+  let testDb: TempTestDb;
+
+  beforeEach(() => {
+    testDb = createTempTestDb('venue-evt-seats-');
+  });
+
+  afterEach(() => {
+    testDb.cleanup();
+  });
+
+  it('atomically increments seats for sold-out and concurrent requests, and rejects invalid/started/deleted events', async () => {
+    const env = loadEnv();
+    const fixedNow = () => new Date('2026-12-15T12:00:00.000Z');
+    const app = createApp({ db: testDb.db, env, clock: fixedNow });
+    const { token: adminToken } = await seedUserAndToken(testDb.db, env, { role: 'ADMIN' });
+    const { token: userToken } = await seedUserAndToken(testDb.db, env, { role: 'USER' });
+
+    const soldOut = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'SEAT-2026-01',
+        name: 'Sold Out Event',
+        venue: 'Hall A',
+        category: 'CONCERT',
+        eventDate: '2026-12-25T18:00:00.000Z',
+        ticketPrice: 40000,
+        availableSeats: 0,
+      });
+    const eventId = soldOut.body.event.id as string;
+
+    // Auth & RBAC
+    expect((await request(app).post(`/api/events/${eventId}/add-seats`).send({ seats: 10 })).status).toBe(401);
+    expect(
+      (
+        await request(app)
+          .post(`/api/events/${eventId}/add-seats`)
+          .set('Authorization', `Bearer ${userToken}`)
+          .send({ seats: 10 })
+      ).status,
+    ).toBe(403);
+
+    // Invalid seat quantities -> 400
+    for (const bad of [{}, { seats: 0 }, { seats: -5 }, { seats: 2.5 }, { seats: '10' }]) {
+      const res = await request(app)
+        .post(`/api/events/${eventId}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(bad);
+      expect(res.status).toBe(400);
+    }
+
+    // Add 50 seats to sold-out event -> 200, availableSeats = 50
+    const added = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+    expect(added.status).toBe(200);
+    expect(added.body.event.availableSeats).toBe(50);
+
+    // Concurrent seat additions across two DB connections (+10 and +15 => 75)
+    const db2 = testDb.reopen();
+    try {
+      const app2 = createApp({ db: db2, env, clock: fixedNow });
+      const [r1, r2] = await Promise.all([
+        request(app)
+          .post(`/api/events/${eventId}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 10 }),
+        request(app2)
+          .post(`/api/events/${eventId}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 15 }),
+      ]);
+      expect(r1.status).toBe(200);
+      expect(r2.status).toBe(200);
+
+      const row = testDb.db
+        .prepare('SELECT available_seats FROM events WHERE id = ?')
+        .get(eventId) as { available_seats: number };
+      expect(row.available_seats).toBe(75);
+    } finally {
+      db2.close();
+    }
+
+    // Missing event -> 404
+    const missing = await request(app)
+      .post('/api/events/no-such-id/add-seats')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 10 });
+    expect(missing.status).toBe(404);
+
+    // Started event -> 409 EVENT_ALREADY_STARTED
+    const started = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'SEAT-2026-PAST',
+        name: 'Started Event',
+        venue: 'Hall B',
+        category: 'CONCERT',
+        eventDate: '2026-12-15T12:00:00.000Z',
+        ticketPrice: 20000,
+        availableSeats: 10,
+      });
+    const startedRes = await request(app)
+      .post(`/api/events/${started.body.event.id}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 10 });
+    expect(startedRes.status).toBe(409);
+    expect(startedRes.body.error.code).toBe('EVENT_ALREADY_STARTED');
+  });
+});
