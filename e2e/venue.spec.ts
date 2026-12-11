@@ -135,6 +135,7 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     await page.getByRole('link', { name: /view my bookings/i }).click();
     await expect(page.getByRole('heading', { name: /my bookings/i })).toBeVisible();
     await expect(page.getByText('₹1,598.00')).toBeVisible();
+    await expect(page.locator('main > div')).toHaveCSS('opacity', '1');
     await assertNoWcagViolations(page, 'My Bookings');
     await page.screenshot({ path: 'docs/screenshots/my-bookings.png', fullPage: false });
 
