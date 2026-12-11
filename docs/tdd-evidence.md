@@ -87,5 +87,8 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle A — Successful Ticket Reservation (`REQ-BKG-01`)
 - **RED:** `tests/bookings/book.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `5b0fce7`).
-- **GREEN:** Implemented `bookings` module (`bookings.schema.ts`, `bookings.repository.ts` using `BEGIN IMMEDIATE` + conditional `UPDATE`, `bookings.service.ts`, `bookings.controller.ts`, `bookings.routes.ts`) and wired in `app.ts`. `npm run test:api` passed (36/36).
+- **GREEN:** Implemented `bookings` module (`bookings.schema.ts`, `bookings.repository.ts` using `BEGIN IMMEDIATE` + conditional `UPDATE`, `bookings.service.ts`, `bookings.controller.ts`, `bookings.routes.ts`) and wired in `app.ts`. `npm run test:api` passed (36/36) (commit `0aefb05`).
+
+### Cycles B–F — Validation, Eligibility, Availability, Pricing & Ownership (`REQ-BKG-01`, `REQ-BKG-02`, `REQ-BKG-03`)
+- **VERIFICATION:** `tests/bookings/book.integration.test.ts` — added comprehensive behavioral tests for ticket quantity validation, past/started/deleted event rejection, exact seat depletion & restocking, server-side paise calculation & overflow guard, historical price preservation, and JWT-derived ownership (`npm run test:api`, 41/41 passed).
 
