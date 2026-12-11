@@ -130,3 +130,6 @@ export const searchEventsSchema = z
   });
 
 export type SearchEventsFilters = z.infer<typeof searchEventsSchema>;
+
+export const updateEventSchema = createEventSchema.omit({ availableSeats: true });
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

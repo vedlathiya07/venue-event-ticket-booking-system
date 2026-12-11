@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
-import { conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
-import type { SearchEventsFilters } from './events.schema.js';
+import { AppError, conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
+import type { SearchEventsFilters, UpdateEventInput } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
 function escapeLikePattern(value: string): string {
@@ -153,5 +153,53 @@ export class EventsRepository {
 
     const rows = this.db.prepare(sql).all(...params) as EventRow[];
     return rows.map(mapEventRow);
+  }
+
+  updateEvent(id: string, input: UpdateEventInput, nowIso: string): EventRecord {
+    try {
+      const result = this.db
+        .prepare(
+          `UPDATE events
+           SET event_code = ?,
+               name = ?,
+               venue = ?,
+               category = ?,
+               description = ?,
+               event_date = ?,
+               ticket_price = ?,
+               updated_at = ?
+           WHERE id = ? AND deleted_at IS NULL`,
+        )
+        .run(
+          input.eventCode,
+          input.name,
+          input.venue,
+          input.category,
+          input.description,
+          input.eventDate,
+          input.ticketPrice,
+          nowIso,
+          id,
+        );
+
+      if (result.changes === 0) {
+        throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      }
+    } catch (err) {
+      if (isSqliteUniqueConstraintError(err)) {
+        throw conflict('EVENT_CODE_ALREADY_EXISTS', 'An event with this event code already exists');
+      }
+      throw err;
+    }
+
+    const updated = this.db
+      .prepare(
+        `SELECT id, event_code, name, venue, category, description,
+                event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+         FROM events WHERE id = ?`,
+      )
+      .get(id) as EventRow;
+
+    return mapEventRow(updated);
   }
 }

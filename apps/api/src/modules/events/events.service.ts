@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Clock } from '../../shared/clock.js';
 import { EventsRepository } from './events.repository.js';
-import type { SearchEventsFilters } from './events.schema.js';
+import type { SearchEventsFilters, UpdateEventInput } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
 export interface CreateEventInput {
@@ -43,5 +43,9 @@ export class EventsService {
 
   searchUpcomingEvents(filters: SearchEventsFilters): EventRecord[] {
     return this.repo.searchUpcoming(this.clock().toISOString(), filters);
+  }
+
+  updateEvent(id: string, input: UpdateEventInput): EventRecord {
+    return this.repo.updateEvent(id, input, this.clock().toISOString());
   }
 }
