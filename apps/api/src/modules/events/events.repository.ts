@@ -90,4 +90,18 @@ export class EventsRepository {
       updatedAt: input.now,
     };
   }
+
+  listUpcoming(nowIso: string): EventRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, event_code, name, venue, category, description,
+                event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+         FROM events
+         WHERE deleted_at IS NULL AND event_date > ?
+         ORDER BY event_date ASC, created_at ASC, id ASC`,
+      )
+      .all(nowIso) as EventRow[];
+
+    return rows.map(mapEventRow);
+  }
 }

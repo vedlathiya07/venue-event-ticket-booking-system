@@ -59,5 +59,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle D — Unique Event Codes (`REQ-EVT-02`)
 - **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `500` on duplicate/concurrent event codes (commit `c96909a`).
-- **GREEN:** Mapped `SQLITE_CONSTRAINT_UNIQUE` in `EventsRepository.createEvent` to `409 EVENT_CODE_ALREADY_EXISTS` via shared `isSqliteUniqueConstraintError`. `npm run test:api` passed (27/27).
+- **GREEN:** Mapped `SQLITE_CONSTRAINT_UNIQUE` in `EventsRepository.createEvent` to `409 EVENT_CODE_ALREADY_EXISTS` via shared `isSqliteUniqueConstraintError`. `npm run test:api` passed (27/27) (commit `e2b0144`).
+
+### Cycle E — Upcoming-Event Listing (`REQ-EVT-03`)
+- **RED:** `tests/events/list-search.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `34ed425`).
+- **GREEN:** Implemented `EventsRepository.listUpcoming`, `EventsService.listUpcomingEvents`, and `GET /api/events` filtering `deleted_at IS NULL AND event_date > now` sorted chronologically. `npm run test:api` passed (29/29).
 

@@ -22,6 +22,7 @@ export function createEventsRouter(deps: {
   const requireAdmin = requireRole('ADMIN');
 
   router.use(authenticate);
+  router.get('/', controller.listUpcoming);
   router.post('/', requireAdmin, controller.create);
 
   return router;

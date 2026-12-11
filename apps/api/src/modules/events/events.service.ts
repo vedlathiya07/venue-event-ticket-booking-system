@@ -35,4 +35,8 @@ export class EventsService {
       now,
     });
   }
+
+  listUpcomingEvents(): EventRecord[] {
+    return this.repo.listUpcoming(this.clock().toISOString());
+  }
 }

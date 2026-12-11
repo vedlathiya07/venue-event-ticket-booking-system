@@ -15,4 +15,13 @@ export class EventsController {
       next(err);
     }
   };
+
+  listUpcoming = (_req: Request, res: Response, next: NextFunction): void => {
+    try {
+      const events = this.service.listUpcomingEvents();
+      res.status(200).json({ events });
+    } catch (err) {
+      next(err);
+    }
+  };
 }
