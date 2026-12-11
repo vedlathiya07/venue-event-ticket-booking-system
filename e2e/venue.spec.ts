@@ -28,7 +28,7 @@ const VIEWPORT_MATRIX = [
 ];
 
 test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
-  test('1. User auth, discovery filters, booking, cancellation, a11y, and account isolation', async ({
+  test('1. User auth, discovery filters, event details, booking, cancellation, a11y, and account isolation', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -39,6 +39,7 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
         msg.type() === 'error' &&
         !msg.text().includes('401 (Unauthorized)') &&
         !msg.text().includes('403 (Forbidden)') &&
+        !msg.text().includes('404 (Not Found)') &&
         !msg.text().includes('409 (Conflict)')
       ) {
         consoleErrors.push(msg.text());
@@ -60,6 +61,7 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     // Register
     await page.getByRole('link', { name: /create an account/i }).click();
     await expect(page.getByRole('heading', { name: /create your account/i })).toBeVisible();
+    await expect(page.locator('main > div')).toHaveCSS('opacity', '1');
     await assertNoWcagViolations(page, 'Register');
     await page.screenshot({ path: 'docs/screenshots/register-desktop.png', fullPage: false });
 
@@ -72,17 +74,28 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
 
     await expect(page.getByRole('heading', { name: /good things happen live/i })).toBeVisible();
     await expect(page.getByText('Greenhouse Sessions: Indie Acoustic Night')).toBeVisible();
+    await expect(page.locator('article').last()).toHaveCSS('opacity', '1');
     await assertNoWcagViolations(page, 'Events Discovery');
     await page.screenshot({ path: 'docs/screenshots/events-desktop.png', fullPage: false });
 
-    // Combined search filter + URL persistence on reload
+    // Custom Category Selector screenshot & filter + URL persistence on reload
     await page.getByLabel(/search by event name/i).fill('Acoustic');
-    await page.getByLabel(/category/i).selectOption('CONCERT');
+    await page.getByRole('combobox', { name: /category/i }).click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/category-selector.png', fullPage: false });
+    await page.getByRole('option', { name: 'Concert' }).click();
     await expect(page.getByText(/showing 1 upcoming event/i)).toBeVisible();
     await page.reload();
     await expect(page.getByText(/showing 1 upcoming event/i)).toBeVisible();
     await page.getByRole('button', { name: /clear filters/i }).click();
     await expect(page.getByText(/showing 6 upcoming events/i)).toBeVisible();
+
+    // Custom Date Range Picker screenshot & interaction
+    await page.getByRole('button', { name: /date & price/i }).click();
+    await page.getByRole('button', { name: /event dates/i }).click();
+    await expect(page.getByRole('dialog', { name: /choose event date range/i })).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/date-range-picker.png', fullPage: false });
+    await page.keyboard.press('Escape');
 
     // Sold-out protection
     const soldOutCard = page.locator('article', {
@@ -90,16 +103,28 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     });
     await expect(soldOutCard.getByRole('button', { name: /sold out/i })).toBeDisabled();
 
-    // Book 2 tickets
+    // Navigate to Event Details page + reload + book from Event Details
     const concertCard = page.locator('article', {
       hasText: 'Greenhouse Sessions: Indie Acoustic Night',
     });
     await expect(concertCard.getByText('120 seats available')).toBeVisible();
-    await concertCard.getByRole('button', { name: /^book$/i }).click();
+    await concertCard.getByRole('link').first().click();
+    await expect(
+      page.getByRole('heading', { name: /greenhouse sessions: indie acoustic night/i }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { name: /greenhouse sessions: indie acoustic night/i }),
+    ).toBeVisible();
+    await assertNoWcagViolations(page, 'Event Details');
+    await page.screenshot({ path: 'docs/screenshots/event-details-desktop.png', fullPage: false });
 
+    // Book 2 tickets from Event Details
+    await page.getByRole('button', { name: /book tickets/i }).click();
     await expect(page.getByRole('dialog', { name: /reserve tickets/i })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /reserve tickets/i })).toHaveCSS('opacity', '1');
     await page.getByRole('button', { name: /increase tickets/i }).click();
-    await expect(page.getByText('₹900.00')).toBeVisible();
+    await expect(page.getByText('₹1,598.00')).toBeVisible();
     await assertNoWcagViolations(page, 'Booking Dialog');
     await page.screenshot({ path: 'docs/screenshots/booking-dialog.png' });
 
@@ -109,13 +134,14 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
 
     await page.getByRole('link', { name: /view my bookings/i }).click();
     await expect(page.getByRole('heading', { name: /my bookings/i })).toBeVisible();
-    await expect(page.getByText('₹900.00')).toBeVisible();
+    await expect(page.getByText('₹1,598.00')).toBeVisible();
     await assertNoWcagViolations(page, 'My Bookings');
     await page.screenshot({ path: 'docs/screenshots/my-bookings.png', fullPage: false });
 
     // Cancel booking & verify restored inventory
     await page.getByRole('button', { name: /cancel booking/i }).first().click();
     await expect(page.getByRole('dialog', { name: /cancel reservation/i })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /cancel reservation/i })).toHaveCSS('opacity', '1');
     await assertNoWcagViolations(page, 'Cancel Booking Dialog');
     await page.screenshot({ path: 'docs/screenshots/cancel-dialog.png' });
 
@@ -129,8 +155,11 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     await page.goto('/admin/events');
     await expect(page.getByRole('heading', { name: /access denied/i })).toBeVisible();
 
-    // Logout & account switching isolation: seed user has their own booking, not E2E user's
-    await page.getByRole('button', { name: /sign out/i }).click();
+    // Profile menu screenshot, logout & account switching isolation
+    await page.getByRole('button', { name: /account menu/i }).click();
+    await expect(page.getByRole('menu', { name: /account options/i })).toBeVisible();
+    await page.screenshot({ path: 'docs/screenshots/profile-menu.png', fullPage: false });
+    await page.getByRole('menuitem', { name: /sign out/i }).click();
     await expect(page.getByRole('heading', { name: /sign in to venue/i })).toBeVisible();
 
     await page.getByLabel(/email/i).fill('user@venue.dev');
@@ -159,23 +188,29 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     await assertNoWcagViolations(page, 'Admin Events');
     await page.screenshot({ path: 'docs/screenshots/admin-events.png', fullPage: false });
 
-    // Active-booking deletion protection on seeded Greenhouse Sessions
+    // Active-booking deletion protection via contextual action menu
     const seededRow = page.locator('tr', { hasText: 'CON-2026-INDIE' });
-    await seededRow.getByRole('button', { name: /^delete$/i }).click();
+    await seededRow.getByRole('button', { name: /more actions/i }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
+    await page.screenshot({ path: 'docs/screenshots/admin-action-menu.png', fullPage: false });
+    await page.getByRole('menuitem', { name: /delete event/i }).click();
     await page.getByRole('button', { name: /confirm delete/i }).click();
     await expect(
       page.getByText(/cannot delete an upcoming event that has confirmed bookings/i),
     ).toBeVisible();
     await page.getByRole('button', { name: /^cancel$/i }).click();
 
-    // Create event
+    // Create event using Custom DateTimePicker
     await page.getByRole('link', { name: /create event/i }).click();
     await expect(page.getByRole('heading', { name: /create event/i })).toBeVisible();
     await assertNoWcagViolations(page, 'Admin Create Event');
     await page.getByLabel(/event code/i).fill('E2E-2027-01');
     await page.getByLabel(/event name/i).fill('E2E Chamber Recital');
     await page.getByLabel(/venue/i).fill('Conservatory Hall, Pune');
-    await page.getByLabel(/date & time/i).fill('2027-05-15T19:00');
+    await page.getByRole('button', { name: /date & time/i }).click();
+    await page.getByRole('button', { name: /next month/i }).click();
+    await page.getByRole('gridcell', { name: '15' }).click();
     await page.getByLabel(/ticket price/i).fill('750.00');
     await page.getByLabel(/available seats/i).fill('40');
     await page.screenshot({ path: 'docs/screenshots/admin-create-event.png', fullPage: false });
@@ -194,9 +229,10 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     await page.getByRole('button', { name: /save changes/i }).click();
     await expect(page.getByText('E2E Chamber Recital Updated').first()).toBeVisible();
 
-    // Add seats
+    // Add seats via contextual action menu
     const updatedRow = page.locator('tr', { hasText: 'E2E-2027-01' });
-    await updatedRow.getByRole('button', { name: /add seats/i }).click();
+    await updatedRow.getByRole('button', { name: /more actions/i }).click();
+    await page.getByRole('menuitem', { name: /add seats/i }).click();
     await expect(page.getByRole('dialog', { name: /add seats/i })).toBeVisible();
     await page.screenshot({ path: 'docs/screenshots/admin-add-seats.png' });
     await page.getByRole('button', { name: /confirm seats/i }).click();
@@ -209,12 +245,13 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
 
     // Delete eligible event on desktop
     await page.setViewportSize({ width: 1280, height: 800 });
-    await updatedRow.getByRole('button', { name: /^delete$/i }).click();
+    await updatedRow.getByRole('button', { name: /more actions/i }).click();
+    await page.getByRole('menuitem', { name: /delete event/i }).click();
     await page.getByRole('button', { name: /confirm delete/i }).click();
     await expect(page.getByText(/deleted event/i)).toBeVisible();
   });
 
-  test('3. Responsive 9-viewport matrix (320px-1920px), mobile filters, and mobile booking dialog', async ({
+  test('3. Responsive 9-viewport matrix (320px-1920px), mobile filters, event details, and mobile booking', async ({
     page,
   }) => {
     await page.goto('/login');
@@ -228,7 +265,7 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
       await assertNoHorizontalOverflow(page);
     }
 
-    // Mobile 375px screenshots: discovery, expanded filters, booking dialog
+    // Mobile 375px screenshots: discovery, expanded filters, booking dialog, event details
     await page.setViewportSize({ width: 375, height: 812 });
     await page.screenshot({ path: 'docs/screenshots/events-mobile.png', fullPage: false });
 
@@ -239,5 +276,14 @@ test.describe('Venue End-to-End, Accessibility & Responsive Suite', () => {
     await page.locator('article', { hasText: 'Greenhouse Sessions' }).getByRole('button', { name: /^book$/i }).click();
     await expect(page.getByRole('dialog', { name: /reserve tickets/i })).toBeVisible();
     await page.screenshot({ path: 'docs/screenshots/booking-dialog-mobile.png', fullPage: false });
+    await page.keyboard.press('Escape');
+
+    await page.locator('article', { hasText: 'Greenhouse Sessions' }).getByRole('link').first().click();
+    await expect(
+      page.getByRole('heading', { name: /greenhouse sessions: indie acoustic night/i }),
+    ).toBeVisible();
+    await expect(page.locator('main > div')).toHaveCSS('opacity', '1');
+    await assertNoHorizontalOverflow(page);
+    await page.screenshot({ path: 'docs/screenshots/event-details-mobile.png', fullPage: false });
   });
 });

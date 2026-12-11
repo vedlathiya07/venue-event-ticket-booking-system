@@ -87,6 +87,15 @@ Searches non-deleted upcoming events (`eventDate > now`) using combined `AND` fi
 - `200 OK`: `{ "events": [ ... ] }`
 - `400 VALIDATION_ERROR`: Invalid types or inverted ranges (`startDate > endDate`, `minPrice > maxPrice`)
 
+### `GET /api/events/:id` (Authenticated)
+
+Retrieves full details for an active (non-deleted) event by ID, including sold-out or started events so direct links and booking-history references resolve cleanly. Registered after `/api/events/search`.
+
+**Responses:**
+- `200 OK`: `{ "event": { ... } }`
+- `401 UNAUTHORIZED`
+- `404 EVENT_NOT_FOUND`: Event does not exist or is soft-deleted
+
 ### `PUT /api/events/:id` (Admin only)
 
 Full replacement of editable event details (`eventCode`, `name`, `venue`, `category`, `description`, `eventDate`, `ticketPrice`). Does **not** accept or overwrite `availableSeats` so concurrent bookings are never clobbered.

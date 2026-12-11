@@ -201,7 +201,7 @@ export function CustomSelect({
             initial="initial"
             animate="animate"
             exit="exit"
-            className="absolute left-0 right-0 z-40 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-popover)]"
+            className="absolute left-0 right-0 z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-popover)]"
           >
             {options.map((option, index) => {
               const isSelected = option.value === value;

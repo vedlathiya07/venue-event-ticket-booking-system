@@ -69,3 +69,8 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 ### 8. Server State via TanStack Query
 - **Decision:** Use TanStack Query for all API fetching, caching, request cancellation (`AbortSignal`), and mutation invalidation; use local React state / React Hook Form for UI-only state.
 - **Trade-off:** Avoids Redux boilerplate and stale client caches after bookings/cancellations.
+
+## ADR-009: Motion System, Custom Calendar/Select & Local Event Photography (Milestone 7)
+- **Decision:** Use `motion` (`MotionConfig reducedMotion="user"`) for coordinated page/dialog/menu transitions, `react-day-picker` v9 for themed discovery date-range and admin date-time calendars, a custom WAI-ARIA `CustomSelect` combobox, and 7 locally served 16:9 AI-generated JPEGs in `apps/web/public/images/` (`auth-hero.jpg`, `concert.jpg`, `conference.jpg`, `theatre.jpg`, `sports.jpg`, `workshop.jpg`, `festival.jpg`).
+- **Reasoning:** Avoids flaky external image CDNs, keeps all visual controls consistent with Venue's `#205344` / `#F7F8F5` palette, converts calendar discovery dates into inclusive local-day UTC boundaries (`00:00:00.000`–`23:59:59.999`), and respects `prefers-reduced-motion`.
+- **Trade-off:** Adds `motion` and `react-day-picker` to the web bundle, mitigated by lazy-loading admin routes and using local optimized assets. All imagery is transparently disclosed as AI-generated demo photography.

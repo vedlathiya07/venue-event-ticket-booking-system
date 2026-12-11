@@ -118,13 +118,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               ref={profileButtonRef}
               type="button"
-              aria-label="Account menu"
+              aria-label={`${initials} account menu`}
               aria-haspopup="menu"
               aria-expanded={profileOpen}
               onClick={() => setProfileOpen((prev) => !prev)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-accent/60 text-sm font-semibold text-primary transition-all duration-150 hover:border-primary/40 hover:bg-accent cursor-pointer"
             >
-              {initials}
+              <span aria-hidden="true">{initials}</span>
             </button>
 
             <AnimatePresence>

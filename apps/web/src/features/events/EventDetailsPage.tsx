@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Calendar, MapPin, Tag, Users } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -21,6 +21,10 @@ export function EventDetailsPage() {
   const location = useLocation();
   const initialEvent = (location.state as { event?: VenueEvent } | null)?.event;
   const [bookingOpen, setBookingOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
 
   const eventQuery = useQuery({
     queryKey: eventKeys.detail(id),
@@ -136,23 +140,21 @@ export function EventDetailsPage() {
             </h1>
 
             <dl className="grid gap-3 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2">
-              <div className="flex items-start gap-3">
-                <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-                    Date &amp; time
-                  </dt>
-                  <dd className="text-sm font-medium text-ink">
-                    {formatEventDateTime(event.eventDate)}
-                  </dd>
-                </div>
+              <div className="space-y-1">
+                <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
+                  <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  Date &amp; time
+                </dt>
+                <dd className="pl-6 text-sm font-medium text-ink">
+                  {formatEventDateTime(event.eventDate)}
+                </dd>
               </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">Venue</dt>
-                  <dd className="text-sm font-medium text-ink">{event.venue}</dd>
-                </div>
+              <div className="space-y-1">
+                <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted">
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  Venue
+                </dt>
+                <dd className="pl-6 text-sm font-medium text-ink">{event.venue}</dd>
               </div>
             </dl>
 

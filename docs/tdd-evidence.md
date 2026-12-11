@@ -167,3 +167,24 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **DISCOVERY (RED via axe-core):** `@axe-core/playwright` scan in `e2e/venue.spec.ts` flagged `color-contrast` violation on `text-white/60` (`4.32:1` < `4.5:1`) in `apps/web/src/features/auth/AuthLayout.tsx`.
 - **GREEN:** Updated `AuthLayout.tsx` footer text to `text-white/80`, expanded `e2e/venue.spec.ts` with 9-viewport responsive overflow matrix (`320×568` to `1920×1080`), WCAG AA scans across 8 screens/dialogs, account-switching isolation, direct edit-route reload, and active-booking delete conflict, and regenerated 15 screenshots in `docs/screenshots/`. `npm run test:e2e` passed (3/3).
 
+---
+
+## Milestone 7 Redesign — TDD & Verification Log
+
+### `CustomSelect` WAI-ARIA Combobox (`Select.tsx`)
+- **RED:** `apps/web/tests/ui.test.tsx` — `npm run test:web -- tests/ui.test.tsx` failed because `CustomSelect` was not exported (commit `0de4fac`).
+- **GREEN:** Implemented WAI-ARIA `CustomSelect` with keyboard navigation (`ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/type-ahead) and focus restoration; `tests/ui.test.tsx` passed (2/2) (commit `8e81fa2`).
+
+### Profile Account Menu & Active Underline (`AppShell.tsx`)
+- **RED:** `apps/web/tests/auth.test.tsx` — `npm run test:web` failed on missing `Account menu` button (commit `6663fc6`).
+- **GREEN:** Implemented circular initials avatar popover (`role="menu"`), Escape/outside-click dismissal, and animated primary-green underline; `tests/auth.test.tsx` passed (7/7) (commit `168acee`).
+
+### Event Details Backend (`GET /api/events/:id`) & Frontend (`/events/:id`)
+- **Backend RED:** `apps/api/tests/events/details.integration.test.ts` — `npm run test:api -- tests/events/details.integration.test.ts` failed with 404 on active event (commit `594a78e`).
+- **Backend GREEN:** Added `getById` to `events.repository.ts`, `events.service.ts`, `events.controller.ts`, and `router.get('/:id', ...)` after `/search` in `events.routes.ts`; passed (2/2) (commit `a675e9f`).
+- **Frontend RED:** `apps/web/tests/eventDetails.test.tsx` — `npm run test:web -- tests/eventDetails.test.tsx` failed on `Page not found` for `/events/evt-001` (commit `91d6b8e`).
+- **Frontend GREEN:** Implemented `fetchEventById`, `EventDetailsPage.tsx`, and `/events/:id` route; passed (2/2) (commit `65f654e`).
+
+### Accessibility & Responsive Verification (`@axe-core/playwright` + 9 Viewports)
+- `@axe-core/playwright` caught `label-content-name-mismatch` on `AppShell.tsx` avatar button (fixed via `aria-label="${initials} account menu"`) and `definition-list`/`dlitem` on `EventDetailsPage.tsx` `<dl>` (fixed by removing nested `<div>`).
+
