@@ -58,3 +58,71 @@ describe('POST /api/auth/register — Cycle A: Successful registration', () => {
     }
   });
 });
+
+describe('POST /api/auth/register — Cycle B: Validation', () => {
+  let testDb: TempTestDb;
+
+  beforeEach(() => {
+    testDb = createTempTestDb('venue-auth-val-');
+  });
+
+  afterEach(() => {
+    testDb.cleanup();
+  });
+
+  it('rejects missing required fields with 400 and fieldErrors', async () => {
+    const app = createApp({ db: testDb.db });
+    const res = await request(app).post('/api/auth/register').send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.body.error.fieldErrors).toBeDefined();
+  });
+
+  it('rejects invalid email, whitespace name, short password, and non-string field types', async () => {
+    const app = createApp({ db: testDb.db });
+
+    const invalidEmail = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'not-an-email',
+      password: 'Password123!',
+    });
+    expect(invalidEmail.status).toBe(400);
+    expect(invalidEmail.body.error.fieldErrors.email).toBeDefined();
+
+    const emptyName = await request(app).post('/api/auth/register').send({
+      name: '   ',
+      email: 'aarav@example.com',
+      password: 'Password123!',
+    });
+    expect(emptyName.status).toBe(400);
+    expect(emptyName.body.error.fieldErrors.name).toBeDefined();
+
+    const weakPassword = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'aarav@example.com',
+      password: '123',
+    });
+    expect(weakPassword.status).toBe(400);
+    expect(weakPassword.body.error.fieldErrors.password).toBeDefined();
+
+    const wrongType = await request(app).post('/api/auth/register').send({
+      name: 123,
+      email: 456,
+      password: true,
+    });
+    expect(wrongType.status).toBe(400);
+    expect(wrongType.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('rejects malformed JSON request body with 400 INVALID_JSON', async () => {
+    const app = createApp({ db: testDb.db });
+    const res = await request(app)
+      .post('/api/auth/register')
+      .set('Content-Type', 'application/json')
+      .send('{"name": "Aarav",');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_JSON');
+  });
+});
