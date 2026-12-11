@@ -194,7 +194,7 @@ export function EventDetailsPage() {
           </div>
 
           {unavailableReason && (
-            <Alert tone={hasStarted ? 'warning' : 'error'}>
+            <Alert tone={hasStarted ? 'info' : 'error'}>
               {hasStarted
                 ? 'This event has already started and is no longer accepting bookings.'
                 : 'All seats for this event are currently reserved.'}
