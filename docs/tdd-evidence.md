@@ -16,5 +16,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle C — Normalized Email Uniqueness (`REQ-AUTH-02`)
 - **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `500` on duplicate email and `[201, 500]` on concurrent registrations (commit `cb31de0`).
-- **GREEN:** Handled `SQLITE_CONSTRAINT_UNIQUE` in `AuthRepository.createUser` returning `409 EMAIL_ALREADY_EXISTS`. `npm run test:api` passed (7/7).
+- **GREEN:** Handled `SQLITE_CONSTRAINT_UNIQUE` in `AuthRepository.createUser` returning `409 EMAIL_ALREADY_EXISTS`. `npm run test:api` passed (7/7) (commit `64de5fd`).
+
+### Cycle D — Password Security (`REQ-AUTH-01`, `REQ-AUTH-03`)
+- **RED:** `tests/auth/password.unit.test.ts` — `npm run test:api` failed with missing `auth.password.js` module (commit `58b7649`).
+- **GREEN:** Extracted `hashPassword` / `verifyPassword` using `bcryptjs` (cost 10) and wired into `AuthService`. `npm run test:api` passed (9/9).
 
