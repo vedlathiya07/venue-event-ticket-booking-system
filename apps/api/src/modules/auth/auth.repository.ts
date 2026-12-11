@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { conflict } from '../../shared/errors.js';
 import type { UserRecord, UserRole } from './auth.types.js';
 
 interface UserRow {
@@ -34,14 +35,33 @@ export class AuthRepository {
     role: UserRole;
     now: string;
   }): UserRecord {
-    this.db
-      .prepare(
-        `
-        INSERT INTO users (id, name, email, password_hash, role, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `,
-      )
-      .run(input.id, input.name, input.email, input.passwordHash, input.role, input.now, input.now);
+    try {
+      this.db
+        .prepare(
+          `
+          INSERT INTO users (id, name, email, password_hash, role, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `,
+        )
+        .run(
+          input.id,
+          input.name,
+          input.email,
+          input.passwordHash,
+          input.role,
+          input.now,
+          input.now,
+        );
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        'code' in err &&
+        err.code === 'SQLITE_CONSTRAINT_UNIQUE'
+      ) {
+        throw conflict('EMAIL_ALREADY_EXISTS', 'An account with this email already exists');
+      }
+      throw err;
+    }
 
     return {
       id: input.id,

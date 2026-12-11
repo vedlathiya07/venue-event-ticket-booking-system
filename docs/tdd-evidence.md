@@ -12,5 +12,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle B — Registration Input Validation (`REQ-AUTH-02`)
 - **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `500` on missing fields and `201` on invalid email (commit `a45ecbd`).
-- **GREEN:** Added `parseWithSchema` and `registerSchema` using Zod. `npm run test:api` passed (5/5).
+- **GREEN:** Added `parseWithSchema` and `registerSchema` using Zod. `npm run test:api` passed (5/5) (commit `c01dae0`).
+
+### Cycle C — Normalized Email Uniqueness (`REQ-AUTH-02`)
+- **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `500` on duplicate email and `[201, 500]` on concurrent registrations (commit `cb31de0`).
+- **GREEN:** Handled `SQLITE_CONSTRAINT_UNIQUE` in `AuthRepository.createUser` returning `409 EMAIL_ALREADY_EXISTS`. `npm run test:api` passed (7/7).
 
