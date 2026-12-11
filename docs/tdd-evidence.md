@@ -24,5 +24,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle E — Successful Login (`REQ-AUTH-03`)
 - **RED:** `tests/auth/login.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `8608f63`).
-- **GREEN:** Added `loginSchema`, `AuthService.login` (with dummy bcrypt comparison to reduce timing differences), `AuthController.login`, and `POST /api/auth/login`. `npm run test:api` passed (10/10).
+- **GREEN:** Added `loginSchema`, `AuthService.login` (with dummy bcrypt comparison to reduce timing differences), `AuthController.login`, and `POST /api/auth/login`. `npm run test:api` passed (10/10) (commit `ff95b48`).
+
+### Cycle F — Invalid Login & Auth Rate Limiting (`REQ-AUTH-03`)
+- **RED:** `tests/auth/login.integration.test.ts` — `npm run test:api` failed with `expected 401 to be 429` on rate-limit test (commit `2ebf932`).
+- **GREEN:** Added scoped `express-rate-limit` on `/api/auth/register` and `/api/auth/login` (configurable via `authRateLimitMax`, disabled by default in `NODE_ENV=test` for deterministic tests). `npm run test:api` passed (13/13).
 

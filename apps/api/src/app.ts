@@ -12,9 +12,15 @@ export interface AppDependencies {
   db: Database.Database;
   clock?: Clock;
   env?: EnvConfig;
+  authRateLimitMax?: number;
 }
 
-export function createApp({ db, clock = systemClock, env = loadEnv() }: AppDependencies): Express {
+export function createApp({
+  db,
+  clock = systemClock,
+  env = loadEnv(),
+  authRateLimitMax,
+}: AppDependencies): Express {
   const app = express();
 
   app.use(helmet());
@@ -35,7 +41,7 @@ export function createApp({ db, clock = systemClock, env = loadEnv() }: AppDepen
     });
   });
 
-  app.use('/api/auth', createAuthRouter({ db, env, clock }));
+  app.use('/api/auth', createAuthRouter({ db, env, clock, authRateLimitMax }));
 
   app.use(errorHandler);
   return app;
