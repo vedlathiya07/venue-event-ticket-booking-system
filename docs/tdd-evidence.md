@@ -143,5 +143,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice E — My Bookings & Cancellation (`REQ-FE-04`)
 - **RED:** `apps/web/tests/myBookings.test.tsx` — `npm run test:web` failed on placeholder `/my-bookings` (commit `efa0ea7`).
-- **GREEN:** Implemented `CancelBookingDialog.tsx` and `MyBookingsPage.tsx` with status tabs, historical totals, `canCancel` enforcement, live clock refresh, and empty state. `npm run test:web` passed (18/18).
+- **GREEN:** Implemented `CancelBookingDialog.tsx` and `MyBookingsPage.tsx` with status tabs, historical totals, `canCancel` enforcement, live clock refresh, and empty state. `npm run test:web` passed (18/18) (commit `0ace8cd`).
+
+### Slice F — Administrator Event Management (`REQ-FE-05`)
+- **RED:** `apps/web/tests/admin.test.tsx` — `npm run test:web` failed on placeholder `/admin/events` and missing `/admin/events/new` (commit `69698d0`).
+- **GREEN:** Implemented `adminApi.ts`, `AdminEventsPage.tsx`, `AdminEventFormPage.tsx`, `AddSeatsDialog.tsx`, `DeleteEventDialog.tsx`, lazy-loaded admin routes, and fixed `Dialog.tsx` `onClose` ref to prevent focus theft on re-render. `npm run test:web` passed (20/20).
 

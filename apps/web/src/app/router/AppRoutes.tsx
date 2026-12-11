@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../../features/auth/LoginPage';
 import { RegisterPage } from '../../features/auth/RegisterPage';
@@ -10,6 +11,15 @@ import {
   RequireGuest,
   RootRedirect,
 } from './RouteGuards';
+
+const AdminEventsPage = lazy(() =>
+  import('../../features/admin/AdminEventsPage').then((m) => ({ default: m.AdminEventsPage })),
+);
+const AdminEventFormPage = lazy(() =>
+  import('../../features/admin/AdminEventFormPage').then((m) => ({
+    default: m.AdminEventFormPage,
+  })),
+);
 
 export function AppRoutes() {
   return (
@@ -26,7 +36,30 @@ export function AppRoutes() {
         <Route path="/my-bookings" element={<MyBookingsPage />} />
 
         <Route element={<RequireAdmin />}>
-          <Route path="/admin/events" element={<div>Admin Events</div>} />
+          <Route
+            path="/admin/events"
+            element={
+              <Suspense fallback={<p className="text-sm text-muted">Loading admin tools...</p>}>
+                <AdminEventsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/admin/events/new"
+            element={
+              <Suspense fallback={<p className="text-sm text-muted">Loading form...</p>}>
+                <AdminEventFormPage mode="create" />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/admin/events/:id/edit"
+            element={
+              <Suspense fallback={<p className="text-sm text-muted">Loading form...</p>}>
+                <AdminEventFormPage mode="edit" />
+              </Suspense>
+            }
+          />
         </Route>
       </Route>
 

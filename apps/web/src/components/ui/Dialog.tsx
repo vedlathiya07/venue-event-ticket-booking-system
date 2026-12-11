@@ -17,6 +17,8 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) {
@@ -35,7 +37,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -62,7 +64,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
       document.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) {
     return null;
