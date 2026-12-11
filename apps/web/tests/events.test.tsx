@@ -42,11 +42,11 @@ const sampleEvents = [
   },
 ];
 
-function renderEvents() {
+function renderEvents(initialEntry = '/events') {
   const queryClient = createQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/events']}>
+      <MemoryRouter initialEntries={[initialEntry]}>
         <AppRoutes />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -138,5 +138,35 @@ describe('Event Discovery — Slice C', () => {
     });
 
     expect(await screen.findByText(/no upcoming events match your filters/i)).toBeInTheDocument();
+  });
+
+  it('sanitizes invalid URL query parameters without crashing or sending invalid category', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/auth/me')) {
+        return jsonResponse({
+          user: {
+            id: 'u-1',
+            name: 'Aarav',
+            email: 'aarav@example.com',
+            role: 'USER',
+            createdAt: '2026-12-10T00:00:00.000Z',
+          },
+        });
+      }
+      if (url.includes('/api/events/search') && url.includes('INVALID_CAT')) {
+        return jsonResponse(
+          { error: { code: 'VALIDATION_ERROR', message: 'Invalid category' } },
+          400,
+        );
+      }
+      return jsonResponse({ events: sampleEvents });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderEvents('/events?category=INVALID_CAT&minPrice=abc');
+
+    expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
+    expect(screen.queryByText(/could not load events/i)).not.toBeInTheDocument();
   });
 });
