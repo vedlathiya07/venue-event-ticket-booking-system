@@ -1,6 +1,6 @@
 import type { Clock } from '../../shared/clock.js';
 import { BookingsRepository } from './bookings.repository.js';
-import type { BookingRecord, UserBookingView } from './bookings.types.js';
+import type { BookingRecord, CancelBookingResult, UserBookingView } from './bookings.types.js';
 
 export class BookingsService {
   constructor(
@@ -18,6 +18,18 @@ export class BookingsService {
   }
 
   listUserBookings(userId: string): UserBookingView[] {
-    return this.repo.listByUser(userId);
+    const nowIso = this.clock().toISOString();
+    return this.repo.listByUser(userId).map((b) => ({
+      ...b,
+      canCancel: b.status === 'CONFIRMED' && b.event.eventDate > nowIso && !b.event.deleted,
+    }));
+  }
+
+  cancelBooking(input: { bookingId: string; userId: string }): CancelBookingResult {
+    return this.repo.cancelBookingAtomic({
+      bookingId: input.bookingId,
+      userId: input.userId,
+      getNowIso: () => this.clock().toISOString(),
+    });
   }
 }

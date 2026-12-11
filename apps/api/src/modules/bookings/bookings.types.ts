@@ -23,6 +23,7 @@ export interface UserBookingView {
   status: BookingStatus;
   bookedAt: string;
   cancelledAt: string | null;
+  canCancel?: boolean;
   event: {
     id: string;
     eventCode: string;
@@ -32,4 +33,9 @@ export interface UserBookingView {
     eventDate: string;
     deleted: boolean;
   };
+}
+
+export interface CancelBookingResult {
+  booking: BookingRecord;
+  availableSeats: number;
 }

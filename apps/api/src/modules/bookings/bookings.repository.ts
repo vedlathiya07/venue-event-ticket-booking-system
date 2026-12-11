@@ -1,7 +1,12 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
-import { AppError, conflict, notFound } from '../../shared/errors.js';
-import type { BookingRecord, BookingStatus, UserBookingView } from './bookings.types.js';
+import { AppError, conflict, forbidden, notFound } from '../../shared/errors.js';
+import type {
+  BookingRecord,
+  BookingStatus,
+  CancelBookingResult,
+  UserBookingView,
+} from './bookings.types.js';
 
 interface EventBookingSnapshot {
   id: string;
@@ -168,5 +173,116 @@ export class BookingsRepository {
         deleted: row.deleted_at !== null,
       },
     }));
+  }
+
+  cancelBookingAtomic(input: {
+    bookingId: string;
+    userId: string;
+    getNowIso: () => string;
+  }): CancelBookingResult {
+    const tx = this.db.transaction((): CancelBookingResult => {
+      const row = this.db
+        .prepare(
+          `SELECT
+             b.id,
+             b.booking_reference,
+             b.user_id,
+             b.event_id,
+             b.tickets,
+             b.ticket_price_at_booking,
+             b.total_price,
+             b.status,
+             b.booked_at,
+             b.cancelled_at,
+             e.event_date,
+             e.available_seats
+           FROM bookings b
+           INNER JOIN events e ON e.id = b.event_id
+           WHERE b.id = ?`,
+        )
+        .get(input.bookingId) as
+        | {
+            id: string;
+            booking_reference: string;
+            user_id: string;
+            event_id: string;
+            tickets: number;
+            ticket_price_at_booking: number;
+            total_price: number;
+            status: BookingStatus;
+            booked_at: string;
+            cancelled_at: string | null;
+            event_date: string;
+            available_seats: number;
+          }
+        | undefined;
+
+      if (!row) {
+        throw new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
+      }
+
+      if (row.user_id !== input.userId) {
+        throw forbidden('You do not have permission to cancel this booking.');
+      }
+
+      if (row.status !== 'CONFIRMED') {
+        throw conflict('BOOKING_ALREADY_CANCELLED', 'This booking has already been cancelled.');
+      }
+
+      const nowIso = input.getNowIso();
+      if (row.event_date <= nowIso) {
+        throw conflict(
+          'EVENT_ALREADY_STARTED',
+          'Tickets can no longer be cancelled because the event has started.',
+        );
+      }
+
+      const restoredSeats = row.available_seats + row.tickets;
+      if (!Number.isSafeInteger(restoredSeats)) {
+        throw new AppError(
+          400,
+          'INVENTORY_OUT_OF_RANGE',
+          'Restoring seats would exceed supported integer range',
+        );
+      }
+
+      const cancelUpdate = this.db
+        .prepare(
+          `UPDATE bookings
+           SET status = 'CANCELLED', cancelled_at = ?
+           WHERE id = ? AND user_id = ? AND status = 'CONFIRMED'`,
+        )
+        .run(nowIso, input.bookingId, input.userId);
+
+      if (cancelUpdate.changes !== 1) {
+        throw conflict('BOOKING_ALREADY_CANCELLED', 'This booking has already been cancelled.');
+      }
+
+      const eventUpdate = this.db
+        .prepare('UPDATE events SET available_seats = available_seats + ?, updated_at = ? WHERE id = ?')
+        .run(row.tickets, nowIso, row.event_id);
+
+      if (eventUpdate.changes !== 1) {
+        throw notFound('Event not found');
+      }
+
+      return {
+        booking: {
+          id: row.id,
+          bookingReference: row.booking_reference,
+          userId: row.user_id,
+          eventId: row.event_id,
+          tickets: row.tickets,
+          ticketPriceAtBooking: row.ticket_price_at_booking,
+          totalPrice: row.total_price,
+          status: 'CANCELLED',
+          bookedAt: row.booked_at,
+          cancelledAt: nowIso,
+        },
+        availableSeats: restoredSeats,
+      };
+    });
+
+    return tx.immediate();
   }
 }

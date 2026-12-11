@@ -97,5 +97,13 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle J — User-Scoped Booking History (`REQ-BKG-05`)
 - **RED:** `tests/bookings/my-bookings.integration.test.ts` — `npm run test:api` failed with `404` on `GET /api/bookings/me` (commit `a6b6943`).
-- **GREEN:** Implemented `BookingsRepository.listByUser` (single `INNER JOIN` query, newest first), `BookingsService.listUserBookings`, `BookingsController.listMine`, and `GET /api/bookings/me`. `npm run test:api` passed (49/49).
+- **GREEN:** Implemented `BookingsRepository.listByUser` (single `INNER JOIN` query, newest first), `BookingsService.listUserBookings`, `BookingsController.listMine`, and `GET /api/bookings/me`. `npm run test:api` passed (49/49) (commit `c8c2393`).
+
+---
+
+## Milestone 5 — Cancellation & Inventory Restoration
+
+### Cycle A — Successful Cancellation (`REQ-CAN-01`)
+- **RED:** `tests/bookings/cancel.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `ec92749`).
+- **GREEN:** Implemented `BookingsRepository.cancelBookingAtomic` (`BEGIN IMMEDIATE` transaction checking ownership, `CONFIRMED` status, `event_date > now` inside the lock, conditional booking update, and exact seat restoration), `BookingsController.cancel`, `POST /api/bookings/:id/cancel`, and `canCancel` on `GET /api/bookings/me`. `npm run test:api` passed (50/50).
 

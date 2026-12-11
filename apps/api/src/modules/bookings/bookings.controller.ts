@@ -36,4 +36,20 @@ export class BookingsController {
       next(err);
     }
   };
+
+  cancel = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      if (!req.user) {
+        throw unauthorized('Authentication required');
+      }
+      const bookingId = String(req.params.id ?? '');
+      const result = this.service.cancelBooking({
+        bookingId,
+        userId: req.user.id,
+      });
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
 }
