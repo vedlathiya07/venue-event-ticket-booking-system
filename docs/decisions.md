@@ -50,7 +50,11 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 
 ### 7. Injectable Clock for Time-Sensitive Domain Logic
 - **Decision:** Services accept an optional `clock: () => Date` (defaulting to `() => new Date()`).
-- **Trade-off:** Enables deterministic testing of `event_date <= now` boundaries for booking and cancellation without `setTimeout` or global monkey-patching.
+- **Trade-off:** Enables deterministic testing of `event_date <= now` boundaries for listing, searching, seat additions, booking, and cancellation without `setTimeout` or global monkey-patching.
+
+### 8. Canonical Event-Code Normalization & `LIKE` Escaping
+- **Decision:** Event codes are trimmed and uppercased (`trim().toUpperCase()`) before validation, persistence, and lookup, backed by SQLite `UNIQUE(event_code)`. Search `name` and `venue` filters escape `%`, `_`, and `\` so user input is treated as literal substrings rather than SQL wildcards.
+- **Trade-off:** Prevents near-duplicate codes like `con-2026` vs `CON-2026` and avoids surprising wildcard behavior in search.
 
 ### 8. Server State via TanStack Query
 - **Decision:** Use TanStack Query for all API fetching, caching, request cancellation (`AbortSignal`), and mutation invalidation; use local React state / React Hook Form for UI-only state.
