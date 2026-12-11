@@ -75,5 +75,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle H — Safe Event Deletion (`REQ-EVT-06`)
 - **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `404` on `DELETE /api/events/:id` (commit `07ff7f8`).
-- **GREEN:** Implemented transactional `EventsRepository.softDeleteEvent` (`BEGIN IMMEDIATE` checking `CONFIRMED` future bookings before setting `deleted_at`) and `DELETE /api/events/:id`. `npm run test:api` passed (34/34).
+- **GREEN:** Implemented transactional `EventsRepository.softDeleteEvent` (`BEGIN IMMEDIATE` checking `CONFIRMED` future bookings before setting `deleted_at`) and `DELETE /api/events/:id`. `npm run test:api` passed (34/34) (commit `e403a52`).
+
+### Cycle I — Atomic Seat Additions (`REQ-EVT-07`)
+- **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 403` on `POST /api/events/:id/add-seats` (commit `a3bbcde`).
+- **GREEN:** Implemented `addSeatsSchema`, `EventsRepository.addSeats` (`BEGIN IMMEDIATE` with `EVENT_ALREADY_STARTED` and safe-integer overflow guards), and `POST /api/events/:id/add-seats`. `npm run test:api` passed (35/35).
 

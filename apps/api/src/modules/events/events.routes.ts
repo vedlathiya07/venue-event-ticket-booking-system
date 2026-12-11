@@ -27,6 +27,7 @@ export function createEventsRouter(deps: {
   router.post('/', requireAdmin, controller.create);
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.remove);
+  router.post('/:id/add-seats', requireAdmin, controller.addSeats);
 
   return router;
 }

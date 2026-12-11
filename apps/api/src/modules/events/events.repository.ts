@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { AppError, conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
+import { AppError, badRequest, conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
 import type { SearchEventsFilters, UpdateEventInput } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
@@ -232,5 +232,45 @@ export class EventsRepository {
     });
 
     tx.immediate();
+  }
+
+  addSeats(id: string, seats: number, nowIso: string): EventRecord {
+    const tx = this.db.transaction(() => {
+      const existing = this.db
+        .prepare(
+          'SELECT id, event_date, available_seats FROM events WHERE id = ? AND deleted_at IS NULL',
+        )
+        .get(id) as { id: string; event_date: string; available_seats: number } | undefined;
+
+      if (!existing) {
+        throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      }
+
+      if (existing.event_date <= nowIso) {
+        throw conflict('EVENT_ALREADY_STARTED', 'Cannot add seats to an event that has started');
+      }
+
+      if (!Number.isSafeInteger(existing.available_seats + seats)) {
+        throw badRequest('Seat addition would exceed safe integer limit');
+      }
+
+      this.db
+        .prepare(
+          'UPDATE events SET available_seats = available_seats + ?, updated_at = ? WHERE id = ?',
+        )
+        .run(seats, nowIso, id);
+
+      const updated = this.db
+        .prepare(
+          `SELECT id, event_code, name, venue, category, description,
+                  event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+           FROM events WHERE id = ?`,
+        )
+        .get(id) as EventRow;
+
+      return mapEventRow(updated);
+    });
+
+    return tx.immediate();
   }
 }

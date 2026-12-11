@@ -133,3 +133,16 @@ export type SearchEventsFilters = z.infer<typeof searchEventsSchema>;
 
 export const updateEventSchema = createEventSchema.omit({ availableSeats: true });
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({
+      required_error: 'Seats quantity is required',
+      invalid_type_error: 'Seats must be an integer',
+    })
+    .int('Seats must be a whole number')
+    .min(1, 'Seats must be at least 1')
+    .max(Number.MAX_SAFE_INTEGER, 'Seats exceeds safe integer limit'),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

@@ -52,4 +52,8 @@ export class EventsService {
   deleteEvent(id: string): void {
     this.repo.softDeleteEvent(id, this.clock().toISOString());
   }
+
+  addSeats(id: string, seats: number): EventRecord {
+    return this.repo.addSeats(id, seats, this.clock().toISOString());
+  }
 }
