@@ -1,0 +1,303 @@
+import { useQuery } from '@tanstack/react-query';
+import { Filter, RotateCcw, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Alert } from '../../components/ui/Alert';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { Select } from '../../components/ui/Select';
+import { Skeleton } from '../../components/ui/Skeleton';
+import { EVENT_CATEGORIES, type EventCategory, type VenueEvent } from '../../lib/api/types';
+import { rupeesToPaise } from '../../lib/currency';
+import { toUtcIsoFromLocal } from '../../lib/datetime';
+import { getCategoryLabel } from './categoryVisuals';
+import { EventCard } from './EventCard';
+import {
+  eventKeys,
+  fetchUpcomingEvents,
+  hasActiveEventFilters,
+  searchEvents,
+  type EventSearchParams,
+} from './eventsApi';
+
+export function EventsPage({ onSelectBook }: { onSelectBook?: (event: VenueEvent) => void }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  const [nameInput, setNameInput] = useState(() => searchParams.get('name') ?? '');
+  const [venueInput, setVenueInput] = useState(() => searchParams.get('venue') ?? '');
+  const [category, setCategory] = useState<EventCategory | ''>(
+    () => (searchParams.get('category') as EventCategory | '') ?? '',
+  );
+  const [startDateInput, setStartDateInput] = useState(() => searchParams.get('startDate') ?? '');
+  const [endDateInput, setEndDateInput] = useState(() => searchParams.get('endDate') ?? '');
+  const [minPriceInput, setMinPriceInput] = useState(() => searchParams.get('minPrice') ?? '');
+  const [maxPriceInput, setMaxPriceInput] = useState(() => searchParams.get('maxPrice') ?? '');
+
+  const [debouncedName, setDebouncedName] = useState(nameInput);
+  const [debouncedVenue, setDebouncedVenue] = useState(venueInput);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedName(nameInput), 250);
+    return () => window.clearTimeout(timer);
+  }, [nameInput]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedVenue(venueInput), 250);
+    return () => window.clearTimeout(timer);
+  }, [venueInput]);
+
+  const minPricePaise = minPriceInput.trim() ? (rupeesToPaise(minPriceInput) ?? undefined) : undefined;
+  const maxPricePaise = maxPriceInput.trim() ? (rupeesToPaise(maxPriceInput) ?? undefined) : undefined;
+  const startIso = startDateInput ? (toUtcIsoFromLocal(startDateInput) ?? undefined) : undefined;
+  const endIso = endDateInput ? (toUtcIsoFromLocal(endDateInput) ?? undefined) : undefined;
+
+  const rangeError =
+    startIso && endIso && startIso > endIso
+      ? 'Start date must be before end date.'
+      : minPricePaise !== undefined && maxPricePaise !== undefined && minPricePaise > maxPricePaise
+        ? 'Minimum price cannot exceed maximum price.'
+        : null;
+
+  const filters: EventSearchParams = {
+    name: debouncedName.trim() || undefined,
+    venue: debouncedVenue.trim() || undefined,
+    category: category || undefined,
+    startDate: startIso,
+    endDate: endIso,
+    minPrice: minPricePaise,
+    maxPrice: maxPricePaise,
+  };
+
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (debouncedName.trim()) next.set('name', debouncedName.trim());
+    if (debouncedVenue.trim()) next.set('venue', debouncedVenue.trim());
+    if (category) next.set('category', category);
+    if (startDateInput) next.set('startDate', startDateInput);
+    if (endDateInput) next.set('endDate', endDateInput);
+    if (minPriceInput.trim()) next.set('minPrice', minPriceInput.trim());
+    if (maxPriceInput.trim()) next.set('maxPrice', maxPriceInput.trim());
+    setSearchParams(next, { replace: true });
+  }, [
+    debouncedName,
+    debouncedVenue,
+    category,
+    startDateInput,
+    endDateInput,
+    minPriceInput,
+    maxPriceInput,
+    setSearchParams,
+  ]);
+
+  const activeFilters = hasActiveEventFilters(filters);
+
+  const eventsQuery = useQuery({
+    queryKey: activeFilters ? eventKeys.search(filters) : eventKeys.upcoming,
+    queryFn: ({ signal }) =>
+      activeFilters ? searchEvents(filters, signal) : fetchUpcomingEvents(signal),
+    enabled: !rangeError,
+  });
+
+  const handleClearFilters = () => {
+    setNameInput('');
+    setVenueInput('');
+    setDebouncedName('');
+    setDebouncedVenue('');
+    setCategory('');
+    setStartDateInput('');
+    setEndDateInput('');
+    setMinPriceInput('');
+    setMaxPriceInput('');
+  };
+
+  const events = eventsQuery.data?.events ?? [];
+
+  return (
+    <div className="space-y-6">
+      <section className="space-y-1.5">
+        <h1
+          className="text-3xl font-medium tracking-tight text-ink sm:text-4xl"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          Good things happen live.
+        </h1>
+        <p className="text-sm text-muted sm:text-base">
+          Discover experiences worth showing up for.
+        </p>
+      </section>
+
+      <section
+        aria-label="Search and filter events"
+        className="rounded-xl border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-xs"
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative">
+            <Input
+              label="Search by event name"
+              type="search"
+              placeholder="e.g. Acoustic, Jazz, Summit"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+            />
+          </div>
+
+          <Input
+            label="Venue"
+            type="search"
+            placeholder="e.g. Bengaluru, Mumbai"
+            value={venueInput}
+            onChange={(e) => setVenueInput(e.target.value)}
+          />
+
+          <Select
+            label="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as EventCategory | '')}
+          >
+            <option value="">All categories</option>
+            {EVENT_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {getCategoryLabel(cat)}
+              </option>
+            ))}
+          </Select>
+
+          <div className="flex items-end gap-2">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              aria-expanded={showAdvanced}
+            >
+              <Filter className="h-4 w-4" aria-hidden="true" />
+              {showAdvanced ? 'Hide filters' : 'Date & price'}
+            </Button>
+            {activeFilters && (
+              <Button variant="ghost" onClick={handleClearFilters} aria-label="Clear filters">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Clear
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {showAdvanced && (
+          <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Input
+              label="From date"
+              type="datetime-local"
+              value={startDateInput}
+              onChange={(e) => setStartDateInput(e.target.value)}
+            />
+            <Input
+              label="To date"
+              type="datetime-local"
+              value={endDateInput}
+              onChange={(e) => setEndDateInput(e.target.value)}
+            />
+            <Input
+              label="Min price (INR)"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
+              value={minPriceInput}
+              onChange={(e) => setMinPriceInput(e.target.value)}
+            />
+            <Input
+              label="Max price (INR)"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="5000"
+              value={maxPriceInput}
+              onChange={(e) => setMaxPriceInput(e.target.value)}
+            />
+          </div>
+        )}
+
+        {rangeError && <Alert tone="error">{rangeError}</Alert>}
+      </section>
+
+      <section aria-label="Upcoming events" className="space-y-4">
+        {!eventsQuery.isLoading && !eventsQuery.isError && !rangeError && (
+          <div className="flex items-center justify-between text-sm text-muted">
+            <p>
+              Showing <span className="font-medium text-ink">{events.length}</span> upcoming{' '}
+              {events.length === 1 ? 'event' : 'events'}
+            </p>
+          </div>
+        )}
+
+        {eventsQuery.isLoading && (
+          <div
+            aria-label="Loading events"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="rounded-xl border border-border bg-surface overflow-hidden p-5 space-y-4"
+              >
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {eventsQuery.isError && (
+          <Alert
+            tone="error"
+            title="Could not load events"
+            action={
+              <Button size="sm" variant="secondary" onClick={() => void eventsQuery.refetch()}>
+                Retry
+              </Button>
+            }
+          >
+            {eventsQuery.error instanceof Error
+              ? eventsQuery.error.message
+              : 'Unable to load upcoming events.'}
+          </Alert>
+        )}
+
+        {!eventsQuery.isLoading && !eventsQuery.isError && !rangeError && events.length === 0 && (
+          <div className="rounded-xl border border-border bg-surface p-10 text-center space-y-3">
+            <Search className="mx-auto h-8 w-8 text-muted" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-ink">
+              {activeFilters
+                ? 'No upcoming events match your filters'
+                : 'No upcoming events scheduled'}
+            </h2>
+            <p className="text-sm text-muted max-w-md mx-auto">
+              {activeFilters
+                ? 'Try clearing or broadening your search criteria to see more experiences.'
+                : 'Check back soon for new concerts, conferences, and workshops.'}
+            </p>
+            {activeFilters && (
+              <Button variant="secondary" onClick={handleClearFilters}>
+                Clear filters
+              </Button>
+            )}
+          </div>
+        )}
+
+        {!eventsQuery.isLoading && !eventsQuery.isError && events.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                onBook={(evt) => onSelectBook?.(evt)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../../features/auth/LoginPage';
 import { RegisterPage } from '../../features/auth/RegisterPage';
+import { EventsPage } from '../../features/events/EventsPage';
 import {
   NotFoundPage,
   RequireAdmin,
@@ -8,20 +9,6 @@ import {
   RequireGuest,
   RootRedirect,
 } from './RouteGuards';
-
-function EventsPlaceholder() {
-  return (
-    <div>
-      <h1
-        className="text-3xl font-medium tracking-tight text-ink"
-        style={{ fontFamily: 'var(--font-serif)' }}
-      >
-        Good things happen live.
-      </h1>
-      <p className="mt-1 text-sm text-muted">Discover experiences worth showing up for.</p>
-    </div>
-  );
-}
 
 export function AppRoutes() {
   return (
@@ -34,7 +21,7 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<RequireAuth />}>
-        <Route path="/events" element={<EventsPlaceholder />} />
+        <Route path="/events" element={<EventsPage />} />
         <Route path="/my-bookings" element={<div>My Bookings</div>} />
 
         <Route element={<RequireAdmin />}>

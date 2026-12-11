@@ -131,5 +131,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice B — Authentication, Session Restoration & Route Guards (`REQ-FE-01`)
 - **RED:** `apps/web/tests/auth.test.tsx` — `npm run test:web` failed due to missing `AppRoutes` (commit `7052c24`).
-- **GREEN:** Implemented `authApi.ts`, `useSession.ts`, `AppShell.tsx`, `AuthLayout.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`, `RouteGuards.tsx`, and `AppRoutes.tsx`. `npm run test:web` passed (12/12).
+- **GREEN:** Implemented `authApi.ts`, `useSession.ts`, `AppShell.tsx`, `AuthLayout.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`, `RouteGuards.tsx`, and `AppRoutes.tsx`. `npm run test:web` passed (12/12) (commit `1807540`).
+
+### Slice C — Event Discovery & Search (`REQ-FE-02`)
+- **RED:** `apps/web/tests/events.test.tsx` — `npm run test:web` failed on placeholder `EventsPage` (commit `95e9abf`).
+- **GREEN:** Implemented `eventsApi.ts`, `categoryVisuals.tsx`, `EventCard.tsx`, and `EventsPage.tsx` with debounced search, URL query sync, sold-out/started disable states, and loading/empty/error states. `npm run test:web` passed (14/14).
 
