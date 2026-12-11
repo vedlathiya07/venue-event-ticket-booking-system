@@ -15,6 +15,7 @@ export const eventKeys = {
   all: ['events'] as const,
   upcoming: ['events', 'upcoming'] as const,
   search: (filters: EventSearchParams) => ['events', 'search', filters] as const,
+  detail: (id: string) => ['events', 'detail', id] as const,
 };
 
 export function hasActiveEventFilters(filters: EventSearchParams): boolean {
@@ -31,6 +32,10 @@ export function hasActiveEventFilters(filters: EventSearchParams): boolean {
 
 export function fetchUpcomingEvents(signal?: AbortSignal): Promise<{ events: VenueEvent[] }> {
   return apiRequest<{ events: VenueEvent[] }>('/api/events', { signal });
+}
+
+export function fetchEventById(id: string, signal?: AbortSignal): Promise<{ event: VenueEvent }> {
+  return apiRequest<{ event: VenueEvent }>(`/api/events/${encodeURIComponent(id)}`, { signal });
 }
 
 export function searchEvents(

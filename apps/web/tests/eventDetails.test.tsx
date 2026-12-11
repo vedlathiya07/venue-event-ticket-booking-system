@@ -74,7 +74,7 @@ describe('Event Details Page — /events/:id', () => {
     expect(screen.getByText(/42 seats available/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
-    expect(await screen.findByRole('dialog', { name: /book tickets/i })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: /reserve tickets/i })).toBeInTheDocument();
   });
 
   it('renders Event not found state when backend returns 404', async () => {
