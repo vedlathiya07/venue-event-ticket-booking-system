@@ -73,3 +73,60 @@ export const createEventSchema = z.object({
   ticketPrice: nonNegativeSafeInt('Ticket price'),
   availableSeats: nonNegativeSafeInt('Available seats'),
 });
+
+const optionalQueryString = z
+  .string()
+  .trim()
+  .transform((val) => (val.length > 0 ? val : undefined))
+  .optional();
+
+const optionalQueryInt = (label: string) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? undefined : Number(val)),
+    z
+      .number({ invalid_type_error: `${label} must be an integer` })
+      .int(`${label} must be a whole number`)
+      .min(0, `${label} cannot be negative`)
+      .max(Number.MAX_SAFE_INTEGER, `${label} exceeds safe integer limit`)
+      .optional(),
+  );
+
+export const searchEventsSchema = z
+  .object({
+    name: optionalQueryString,
+    venue: optionalQueryString,
+    category: z
+      .string()
+      .trim()
+      .transform((val) => (val.length > 0 ? val.toUpperCase() : undefined))
+      .refine((val): val is EventCategory | undefined => val === undefined || categorySet.has(val), {
+        message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+      })
+      .optional(),
+    startDate: utcIsoDateSchema.optional(),
+    endDate: utcIsoDateSchema.optional(),
+    minPrice: optionalQueryInt('minPrice'),
+    maxPrice: optionalQueryInt('maxPrice'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.startDate && data.endDate && data.startDate > data.endDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['startDate'],
+        message: 'startDate cannot be after endDate',
+      });
+    }
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined &&
+      data.minPrice > data.maxPrice
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['minPrice'],
+        message: 'minPrice cannot be greater than maxPrice',
+      });
+    }
+  });
+
+export type SearchEventsFilters = z.infer<typeof searchEventsSchema>;

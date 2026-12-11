@@ -63,5 +63,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle E — Upcoming-Event Listing (`REQ-EVT-03`)
 - **RED:** `tests/events/list-search.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `34ed425`).
-- **GREEN:** Implemented `EventsRepository.listUpcoming`, `EventsService.listUpcomingEvents`, and `GET /api/events` filtering `deleted_at IS NULL AND event_date > now` sorted chronologically. `npm run test:api` passed (29/29).
+- **GREEN:** Implemented `EventsRepository.listUpcoming`, `EventsService.listUpcomingEvents`, and `GET /api/events` filtering `deleted_at IS NULL AND event_date > now` sorted chronologically. `npm run test:api` passed (29/29) (commit `65b5d08`).
+
+### Cycle F — Event Search & Filtering (`REQ-EVT-04`)
+- **RED:** `tests/events/list-search.integration.test.ts` — `npm run test:api` failed with `404` on `/api/events/search` (commit `0a11e3a`).
+- **GREEN:** Implemented `searchEventsSchema` (range validation, type coercion), `escapeLikePattern` (`%`, `_`, `\`), parameterized `EventsRepository.searchUpcoming`, and `GET /api/events/search`. `npm run test:api` passed (31/31).
 

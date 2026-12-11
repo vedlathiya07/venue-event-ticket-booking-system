@@ -1,6 +1,11 @@
 import type Database from 'better-sqlite3';
 import { conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
+import type { SearchEventsFilters } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
 
 export interface EventRow {
   id: string;
@@ -102,6 +107,51 @@ export class EventsRepository {
       )
       .all(nowIso) as EventRow[];
 
+    return rows.map(mapEventRow);
+  }
+
+  searchUpcoming(nowIso: string, filters: SearchEventsFilters): EventRecord[] {
+    const conditions: string[] = ['deleted_at IS NULL', 'event_date > ?'];
+    const params: Array<string | number> = [nowIso];
+
+    if (filters.name !== undefined) {
+      conditions.push("LOWER(name) LIKE LOWER(?) ESCAPE '\\'");
+      params.push(`%${escapeLikePattern(filters.name)}%`);
+    }
+    if (filters.venue !== undefined) {
+      conditions.push("LOWER(venue) LIKE LOWER(?) ESCAPE '\\'");
+      params.push(`%${escapeLikePattern(filters.venue)}%`);
+    }
+    if (filters.category !== undefined) {
+      conditions.push('category = ?');
+      params.push(filters.category);
+    }
+    if (filters.startDate !== undefined) {
+      conditions.push('event_date >= ?');
+      params.push(filters.startDate);
+    }
+    if (filters.endDate !== undefined) {
+      conditions.push('event_date <= ?');
+      params.push(filters.endDate);
+    }
+    if (filters.minPrice !== undefined) {
+      conditions.push('ticket_price >= ?');
+      params.push(filters.minPrice);
+    }
+    if (filters.maxPrice !== undefined) {
+      conditions.push('ticket_price <= ?');
+      params.push(filters.maxPrice);
+    }
+
+    const sql = `
+      SELECT id, event_code, name, venue, category, description,
+             event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+      FROM events
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY event_date ASC, created_at ASC, id ASC
+    `;
+
+    const rows = this.db.prepare(sql).all(...params) as EventRow[];
     return rows.map(mapEventRow);
   }
 }

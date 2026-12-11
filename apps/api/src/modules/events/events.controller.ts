@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { parseWithSchema } from '../../shared/validate.js';
-import { createEventSchema } from './events.schema.js';
+import { createEventSchema, searchEventsSchema } from './events.schema.js';
 import { EventsService } from './events.service.js';
 
 export class EventsController {
@@ -19,6 +19,16 @@ export class EventsController {
   listUpcoming = (_req: Request, res: Response, next: NextFunction): void => {
     try {
       const events = this.service.listUpcomingEvents();
+      res.status(200).json({ events });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  search = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      const filters = parseWithSchema(searchEventsSchema, req.query);
+      const events = this.service.searchUpcomingEvents(filters);
       res.status(200).json({ events });
     } catch (err) {
       next(err);
