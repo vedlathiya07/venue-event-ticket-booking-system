@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 36" fill="none">
+  <rect x="2" y="2" width="32" height="32" rx="8" fill="#205344" />
+  <path
+    d="M9.5 11.5H13.5L18 22.8L22.5 11.5H26.5L20.2 26.5H15.8L9.5 11.5Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="18" cy="11.5" r="2.1" fill="#DCE9DF" />
+  <text
+    x="44"
+    y="25"
+    fill="#18221E"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="22"
+    font-weight="600"
+    letter-spacing="-0.02em"
+  >
+    Venue
+  </text>
+</svg>

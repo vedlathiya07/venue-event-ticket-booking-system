@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* Palette */
   --color-primary: #205344;
   --color-primary-hover: #173F34;
   --color-canvas: #F7F8F5;
@@ -9,14 +10,42 @@
   --color-muted: #646D66;
   --color-accent: #DCE9DF;
   --color-border: #E0E4DF;
+
+  /* Semantic */
   --color-success-bg: #EAF5EE;
   --color-success-ink: #165B33;
   --color-warning-bg: #FEF5E6;
   --color-warning-ink: #8A5300;
   --color-danger-bg: #FDECEC;
   --color-danger-ink: #991B1B;
+
+  /* Typography */
   --font-sans: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+
+  /* Radii */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 1rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(24, 34, 30, 0.04), 0 4px 12px rgba(24, 34, 30, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(24, 34, 30, 0.08), 0 12px 24px rgba(24, 34, 30, 0.06);
+  --shadow-popover: 0 8px 24px rgba(24, 34, 30, 0.12), 0 2px 6px rgba(24, 34, 30, 0.06);
+  --shadow-dialog: 0 20px 48px rgba(24, 34, 30, 0.18), 0 4px 12px rgba(24, 34, 30, 0.08);
+}
+
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-modal: 220ms;
+  --motion-sheet: 260ms;
+  --motion-success: 340ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-header: 30;
+  --z-popover: 40;
+  --z-dialog: 50;
 }
 
 @layer base {
