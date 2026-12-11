@@ -39,6 +39,14 @@ export function conflict(code: string, message: string): AppError {
   return new AppError(409, code, message);
 }
 
+export function serviceUnavailable(code: string, message: string): AppError {
+  return new AppError(503, code, message);
+}
+
 export function isSqliteUniqueConstraintError(err: unknown): boolean {
   return err instanceof Error && 'code' in err && err.code === 'SQLITE_CONSTRAINT_UNIQUE';
+}
+
+export function isSqliteBusyError(err: unknown): boolean {
+  return err instanceof Error && 'code' in err && err.code === 'SQLITE_BUSY';
 }

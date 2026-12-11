@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { AppError } from '../shared/errors.js';
+import { AppError, isSqliteBusyError } from '../shared/errors.js';
 
 export function errorHandler(
   err: unknown,
@@ -13,6 +13,16 @@ export function errorHandler(
         code: err.code,
         message: err.message,
         ...(err.fieldErrors ? { fieldErrors: err.fieldErrors } : {}),
+      },
+    });
+    return;
+  }
+
+  if (isSqliteBusyError(err)) {
+    res.status(503).json({
+      error: {
+        code: 'DATABASE_BUSY',
+        message: 'Service is temporarily busy. Please try again.',
       },
     });
     return;

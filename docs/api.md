@@ -117,3 +117,77 @@ Atomically increments `availableSeats` by a positive whole number. Rejects addit
 - `400 VALIDATION_ERROR`: Non-positive, fractional, non-numeric, or overflow quantity
 - `404 EVENT_NOT_FOUND`
 - `409 EVENT_ALREADY_STARTED`
+
+---
+
+## Bookings
+
+### `POST /api/events/:id/book` (Authenticated)
+
+Books `tickets` seats for an upcoming, non-deleted event inside an atomic `BEGIN IMMEDIATE` SQLite transaction. User identity is taken strictly from the authenticated JWT (`req.user.id`).
+
+**Request:**
+```json
+{
+  "tickets": 2
+}
+```
+
+**Response (`201 Created`):**
+```json
+{
+  "booking": {
+    "id": "uuid",
+    "bookingReference": "VEN-A1B2C3",
+    "userId": "uuid",
+    "eventId": "uuid",
+    "tickets": 2,
+    "ticketPriceAtBooking": 45000,
+    "totalPrice": 90000,
+    "status": "CONFIRMED",
+    "bookedAt": "2026-12-15T12:00:00.000Z",
+    "cancelledAt": null
+  }
+}
+```
+
+**Error Responses:**
+- `400 VALIDATION_ERROR`: Missing, zero, negative, fractional, or non-integer `tickets`
+- `400 BOOKING_TOTAL_OUT_OF_RANGE`: `ticketPrice * tickets` exceeds `Number.MAX_SAFE_INTEGER`
+- `401 UNAUTHORIZED`
+- `404 EVENT_NOT_FOUND`: Event does not exist or is soft-deleted
+- `409 EVENT_ALREADY_STARTED`: `eventDate <= now` at transaction decision point
+- `409 INSUFFICIENT_SEATS`: Event is sold out or `availableSeats < tickets`
+- `503 DATABASE_BUSY`: Temporary SQLite lock contention
+
+### `GET /api/bookings/me` (Authenticated)
+
+Returns the authenticated user's booking history ordered newest first (`bookedAt DESC, id DESC`), joined with event details. Historical bookings remain visible even if the event is past or soft-deleted.
+
+**Response (`200 OK`):**
+```json
+{
+  "bookings": [
+    {
+      "id": "uuid",
+      "bookingReference": "VEN-A1B2C3",
+      "eventId": "uuid",
+      "tickets": 2,
+      "ticketPriceAtBooking": 45000,
+      "totalPrice": 90000,
+      "status": "CONFIRMED",
+      "bookedAt": "2026-12-15T12:00:00.000Z",
+      "cancelledAt": null,
+      "event": {
+        "id": "uuid",
+        "eventCode": "CON-2026-INDIE",
+        "name": "Greenhouse Sessions",
+        "venue": "Botanical Amphitheatre, Bengaluru",
+        "category": "CONCERT",
+        "eventDate": "2026-12-25T18:00:00.000Z",
+        "deleted": false
+      }
+    }
+  ]
+}
+```
