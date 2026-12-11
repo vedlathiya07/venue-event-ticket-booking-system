@@ -8,5 +8,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle A — Successful User Registration (`REQ-AUTH-01`)
 - **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `09d386a`).
-- **GREEN:** Implemented `AuthRepository`, `AuthService` (bcrypt cost 10, `USER` role), `AuthController`, `auth.routes.ts`, and wired `/api/auth` in `app.ts`. `npm run test:api` passed (2/2).
+- **GREEN:** Implemented `AuthRepository`, `AuthService` (bcrypt cost 10, `USER` role), `AuthController`, `auth.routes.ts`, and wired `/api/auth` in `app.ts`. `npm run test:api` passed (2/2) (commit `e23abde`).
+
+### Cycle B — Registration Input Validation (`REQ-AUTH-02`)
+- **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `500` on missing fields and `201` on invalid email (commit `a45ecbd`).
+- **GREEN:** Added `parseWithSchema` and `registerSchema` using Zod. `npm run test:api` passed (5/5).
 

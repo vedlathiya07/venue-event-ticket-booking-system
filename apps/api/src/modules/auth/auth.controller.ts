@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { EnvConfig } from '../../config/env.js';
+import { parseWithSchema } from '../../shared/validate.js';
+import { registerSchema } from './auth.schema.js';
 import { AuthService } from './auth.service.js';
 import { setAuthCookie } from './auth.tokens.js';
 
@@ -11,12 +13,8 @@ export class AuthController {
 
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { name, email, password } = req.body as {
-        name: string;
-        email: string;
-        password: string;
-      };
-      const result = await this.service.register({ name, email, password });
+      const input = parseWithSchema(registerSchema, req.body);
+      const result = await this.service.register(input);
       setAuthCookie(res, result.token, this.env);
       res.status(201).json({ user: result.user });
     } catch (err) {
