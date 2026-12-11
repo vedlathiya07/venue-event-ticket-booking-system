@@ -115,6 +115,28 @@ describe('POST /api/auth/register — Cycle B: Validation', () => {
     expect(wrongType.body.error.code).toBe('VALIDATION_ERROR');
   });
 
+  it('rejects passwords exceeding bcrypt 72 UTF-8 byte limit (including multibyte Unicode)', async () => {
+    const app = createApp({ db: testDb.db });
+
+    // 73 ASCII bytes
+    const tooLongAscii = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'long@example.com',
+      password: 'a'.repeat(73),
+    });
+    expect(tooLongAscii.status).toBe(400);
+    expect(tooLongAscii.body.error.fieldErrors.password).toBeDefined();
+
+    // 25 4-byte emojis = 100 UTF-8 bytes (< 72 characters, > 72 bytes)
+    const tooLongUnicode = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'emoji@example.com',
+      password: '🔐'.repeat(25),
+    });
+    expect(tooLongUnicode.status).toBe(400);
+    expect(tooLongUnicode.body.error.fieldErrors.password).toBeDefined();
+  });
+
   it('rejects malformed JSON request body with 400 INVALID_JSON', async () => {
     const app = createApp({ db: testDb.db });
     const res = await request(app)
