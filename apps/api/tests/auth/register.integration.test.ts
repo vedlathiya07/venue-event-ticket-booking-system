@@ -126,3 +126,54 @@ describe('POST /api/auth/register — Cycle B: Validation', () => {
     expect(res.body.error.code).toBe('INVALID_JSON');
   });
 });
+
+describe('POST /api/auth/register — Cycle C: Email uniqueness & normalization', () => {
+  let testDb: TempTestDb;
+
+  beforeEach(() => {
+    testDb = createTempTestDb('venue-auth-uniq-');
+  });
+
+  afterEach(() => {
+    testDb.cleanup();
+  });
+
+  it('rejects duplicate email regardless of casing or surrounding whitespace with 409', async () => {
+    const app = createApp({ db: testDb.db });
+
+    const first = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'aarav@example.com',
+      password: 'Password123!',
+    });
+    expect(first.status).toBe(201);
+
+    const second = await request(app).post('/api/auth/register').send({
+      name: 'Aarav Duplicate',
+      email: '  AARAV@Example.COM ',
+      password: 'Password123!',
+    });
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('EMAIL_ALREADY_EXISTS');
+  });
+
+  it('prevents duplicate accounts when concurrent registration requests arrive', async () => {
+    const app = createApp({ db: testDb.db });
+
+    const [r1, r2] = await Promise.all([
+      request(app).post('/api/auth/register').send({
+        name: 'User One',
+        email: 'race@example.com',
+        password: 'Password123!',
+      }),
+      request(app).post('/api/auth/register').send({
+        name: 'User Two',
+        email: 'RACE@example.com',
+        password: 'Password123!',
+      }),
+    ]);
+
+    const statuses = [r1.status, r2.status].sort();
+    expect(statuses).toEqual([201, 409]);
+  });
+});
