@@ -3,6 +3,11 @@ import { AppError, badRequest, conflict, isSqliteUniqueConstraintError } from '.
 import type { SearchEventsFilters, UpdateEventInput } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
+const EVENT_COLUMNS = `
+  id, event_code, name, venue, category, description,
+  event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+`;
+
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
@@ -99,8 +104,7 @@ export class EventsRepository {
   listUpcoming(nowIso: string): EventRecord[] {
     const rows = this.db
       .prepare(
-        `SELECT id, event_code, name, venue, category, description,
-                event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+        `SELECT ${EVENT_COLUMNS}
          FROM events
          WHERE deleted_at IS NULL AND event_date > ?
          ORDER BY event_date ASC, created_at ASC, id ASC`,
@@ -144,8 +148,7 @@ export class EventsRepository {
     }
 
     const sql = `
-      SELECT id, event_code, name, venue, category, description,
-             event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+      SELECT ${EVENT_COLUMNS}
       FROM events
       WHERE ${conditions.join(' AND ')}
       ORDER BY event_date ASC, created_at ASC, id ASC
@@ -193,11 +196,7 @@ export class EventsRepository {
     }
 
     const updated = this.db
-      .prepare(
-        `SELECT id, event_code, name, venue, category, description,
-                event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
-         FROM events WHERE id = ?`,
-      )
+      .prepare(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`)
       .get(id) as EventRow;
 
     return mapEventRow(updated);
@@ -261,11 +260,7 @@ export class EventsRepository {
         .run(seats, nowIso, id);
 
       const updated = this.db
-        .prepare(
-          `SELECT id, event_code, name, venue, category, description,
-                  event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
-           FROM events WHERE id = ?`,
-        )
+        .prepare(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`)
         .get(id) as EventRow;
 
       return mapEventRow(updated);

@@ -1,7 +1,10 @@
-import type { ZodSchema } from 'zod';
+import type { ZodType, ZodTypeDef } from 'zod';
 import { badRequest, type FieldErrors } from './errors.js';
 
-export function parseWithSchema<T>(schema: ZodSchema<T>, input: unknown): T {
+export function parseWithSchema<TOutput>(
+  schema: ZodType<TOutput, ZodTypeDef, unknown>,
+  input: unknown,
+): TOutput {
   const result = schema.safeParse(input);
   if (result.success) {
     return result.data;

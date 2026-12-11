@@ -1,7 +1,5 @@
 import { z } from 'zod';
-import { EVENT_CATEGORIES, type EventCategory } from './events.types.js';
-
-const categorySet = new Set<string>(EVENT_CATEGORIES);
+import { EVENT_CATEGORIES } from './events.types.js';
 
 const categorySchema = z
   .string({
@@ -10,9 +8,13 @@ const categorySchema = z
   })
   .trim()
   .transform((val) => val.toUpperCase())
-  .refine((val): val is EventCategory => categorySet.has(val), {
-    message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
-  });
+  .pipe(
+    z.enum(EVENT_CATEGORIES, {
+      errorMap: () => ({
+        message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+      }),
+    }),
+  );
 
 const utcIsoDateSchema = z
   .string({
@@ -81,15 +83,18 @@ const optionalQueryString = z
   .optional();
 
 const optionalQueryInt = (label: string) =>
-  z.preprocess(
-    (val) => (val === '' || val === undefined ? undefined : Number(val)),
-    z
-      .number({ invalid_type_error: `${label} must be an integer` })
-      .int(`${label} must be a whole number`)
-      .min(0, `${label} cannot be negative`)
-      .max(Number.MAX_SAFE_INTEGER, `${label} exceeds safe integer limit`)
-      .optional(),
-  );
+  z
+    .union([z.string(), z.number()])
+    .optional()
+    .transform((val) => (val === '' || val === undefined ? undefined : Number(val)))
+    .pipe(
+      z
+        .number({ invalid_type_error: `${label} must be an integer` })
+        .int(`${label} must be a whole number`)
+        .min(0, `${label} cannot be negative`)
+        .max(Number.MAX_SAFE_INTEGER, `${label} exceeds safe integer limit`)
+        .optional(),
+    );
 
 export const searchEventsSchema = z
   .object({
@@ -99,9 +104,15 @@ export const searchEventsSchema = z
       .string()
       .trim()
       .transform((val) => (val.length > 0 ? val.toUpperCase() : undefined))
-      .refine((val): val is EventCategory | undefined => val === undefined || categorySet.has(val), {
-        message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
-      })
+      .pipe(
+        z
+          .enum(EVENT_CATEGORIES, {
+            errorMap: () => ({
+              message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
+            }),
+          })
+          .optional(),
+      )
       .optional(),
     startDate: utcIsoDateSchema.optional(),
     endDate: utcIsoDateSchema.optional(),
