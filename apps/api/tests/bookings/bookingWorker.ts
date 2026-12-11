@@ -11,6 +11,7 @@ interface WorkerPayload {
   nowIso: string;
   action:
     | { type: 'book'; userId: string; eventId: string; tickets: number }
+    | { type: 'cancel'; bookingId: string; userId: string }
     | { type: 'add-seats'; eventId: string; seats: number }
     | { type: 'delete-event'; eventId: string };
 }
@@ -35,6 +36,14 @@ try {
       nowIso: data.nowIso,
     });
     parentPort?.postMessage({ ok: true, status: 201, bookingId: booking.id });
+  } else if (data.action.type === 'cancel') {
+    const repo = new BookingsRepository(db);
+    const result = repo.cancelBookingAtomic({
+      bookingId: data.action.bookingId,
+      userId: data.action.userId,
+      getNowIso: () => data.nowIso,
+    });
+    parentPort?.postMessage({ ok: true, status: 200, availableSeats: result.availableSeats });
   } else if (data.action.type === 'add-seats') {
     const repo = new EventsRepository(db);
     const event = repo.addSeats(data.action.eventId, data.action.seats, data.nowIso);

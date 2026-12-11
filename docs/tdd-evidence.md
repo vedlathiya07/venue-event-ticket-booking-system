@@ -109,5 +109,8 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycles B–E — Ownership, Status, Time Boundaries & Historical Integrity (`REQ-CAN-01`, `REQ-CAN-02`, `REQ-CAN-03`)
 - **RED:** `tests/bookings/cancel.integration.test.ts` — `npm run test:api` failed on error code mismatch (`FORBIDDEN` vs `BOOKING_CANCELLATION_FORBIDDEN`) (commit `6e6580b`).
-- **GREEN:** Returned `403 BOOKING_CANCELLATION_FORBIDDEN` for non-owners (including admins), verified `404`, `409 BOOKING_ALREADY_CANCELLED`, `eventDate > now` boundaries (1ms before, exact start, after start, rescheduled), and immutable historical prices. `npm run test:api` passed (52/52).
+- **GREEN:** Returned `403 BOOKING_CANCELLATION_FORBIDDEN` for non-owners (including admins), verified `404`, `409 BOOKING_ALREADY_CANCELLED`, `eventDate > now` boundaries (1ms before, exact start, after start, rescheduled), and immutable historical prices. `npm run test:api` passed (52/52) (commit `dedf40e`).
+
+### Cycles F–H — Cancellation Rollback & Worker-Thread Concurrency (`REQ-CAN-02`)
+- **VERIFICATION:** `tests/bookings/rollback.integration.test.ts` verified full rollback via `BEFORE UPDATE ON events` abort trigger; `tests/bookings/cancel-concurrency.integration.test.ts` verified simultaneous same-booking cancellation (restores at most once), distinct-booking cancellations, and mixed cancel/book/add-seats/soft-delete serialization (`npm run test:api`, 57/57 passed).
 
