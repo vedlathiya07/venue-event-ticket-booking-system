@@ -21,20 +21,44 @@ import {
   type EventSearchParams,
 } from './eventsApi';
 
+const categorySet = new Set<string>(EVENT_CATEGORIES);
+
+function parseCategoryParam(raw: string | null): EventCategory | '' {
+  if (!raw) return '';
+  const upper = raw.toUpperCase();
+  return categorySet.has(upper) ? (upper as EventCategory) : '';
+}
+
+function parsePriceParam(raw: string | null): string {
+  if (!raw) return '';
+  return rupeesToPaise(raw) !== null ? raw.trim() : '';
+}
+
 export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<VenueEvent | null>(null);
 
   const [nameInput, setNameInput] = useState(() => searchParams.get('name') ?? '');
   const [venueInput, setVenueInput] = useState(() => searchParams.get('venue') ?? '');
-  const [category, setCategory] = useState<EventCategory | ''>(
-    () => (searchParams.get('category') as EventCategory | '') ?? '',
+  const [category, setCategory] = useState<EventCategory | ''>(() =>
+    parseCategoryParam(searchParams.get('category')),
   );
-  const [startDateInput, setStartDateInput] = useState(() => searchParams.get('startDate') ?? '');
-  const [endDateInput, setEndDateInput] = useState(() => searchParams.get('endDate') ?? '');
-  const [minPriceInput, setMinPriceInput] = useState(() => searchParams.get('minPrice') ?? '');
-  const [maxPriceInput, setMaxPriceInput] = useState(() => searchParams.get('maxPrice') ?? '');
+  const [startDateInput, setStartDateInput] = useState(() => {
+    const raw = searchParams.get('startDate');
+    return raw && toUtcIsoFromLocal(raw) ? raw : '';
+  });
+  const [endDateInput, setEndDateInput] = useState(() => {
+    const raw = searchParams.get('endDate');
+    return raw && toUtcIsoFromLocal(raw) ? raw : '';
+  });
+  const [minPriceInput, setMinPriceInput] = useState(() =>
+    parsePriceParam(searchParams.get('minPrice')),
+  );
+  const [maxPriceInput, setMaxPriceInput] = useState(() =>
+    parsePriceParam(searchParams.get('maxPrice')),
+  );
 
   const [debouncedName, setDebouncedName] = useState(nameInput);
   const [debouncedVenue, setDebouncedVenue] = useState(venueInput);
@@ -115,6 +139,15 @@ export function EventsPage() {
 
   const events = eventsQuery.data?.events ?? [];
 
+  const activeSecondaryCount = [
+    venueInput.trim(),
+    category,
+    startDateInput,
+    endDateInput,
+    minPriceInput.trim(),
+    maxPriceInput.trim(),
+  ].filter(Boolean).length;
+
   return (
     <div className="space-y-6">
       <section className="space-y-1.5">
@@ -134,38 +167,55 @@ export function EventsPage() {
         className="rounded-xl border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-xs"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <Input
+                label="Search by event name"
+                type="search"
+                placeholder="e.g. Acoustic, Jazz, Summit"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+              />
+            </div>
+            <Button
+              variant="secondary"
+              className="sm:hidden shrink-0"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            >
+              <Filter className="h-4 w-4" aria-hidden="true" />
+              {activeSecondaryCount > 0 ? `Filters (${activeSecondaryCount})` : 'Filters'}
+            </Button>
+          </div>
+
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} sm:block`}>
             <Input
-              label="Search by event name"
+              label="Venue"
               type="search"
-              placeholder="e.g. Acoustic, Jazz, Summit"
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="e.g. Bengaluru, Mumbai"
+              value={venueInput}
+              onChange={(e) => setVenueInput(e.target.value)}
             />
           </div>
 
-          <Input
-            label="Venue"
-            type="search"
-            placeholder="e.g. Bengaluru, Mumbai"
-            value={venueInput}
-            onChange={(e) => setVenueInput(e.target.value)}
-          />
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} sm:block`}>
+            <Select
+              label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as EventCategory | '')}
+            >
+              <option value="">All categories</option>
+              {EVENT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {getCategoryLabel(cat)}
+                </option>
+              ))}
+            </Select>
+          </div>
 
-          <Select
-            label="Category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value as EventCategory | '')}
+          <div
+            className={`${mobileFiltersOpen ? 'flex' : 'hidden'} sm:flex items-end gap-2`}
           >
-            <option value="">All categories</option>
-            {EVENT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {getCategoryLabel(cat)}
-              </option>
-            ))}
-          </Select>
-
-          <div className="flex items-end gap-2">
             <Button
               variant="secondary"
               className="flex-1"
@@ -173,7 +223,7 @@ export function EventsPage() {
               aria-expanded={showAdvanced}
             >
               <Filter className="h-4 w-4" aria-hidden="true" />
-              {showAdvanced ? 'Hide filters' : 'Date & price'}
+              {showAdvanced ? 'Hide date & price' : 'Date & price'}
             </Button>
             {activeFilters && (
               <Button variant="ghost" onClick={handleClearFilters} aria-label="Clear filters">
@@ -184,7 +234,7 @@ export function EventsPage() {
           </div>
         </div>
 
-        {showAdvanced && (
+        {(showAdvanced || (mobileFiltersOpen && showAdvanced)) && (
           <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
             <Input
               label="From date"

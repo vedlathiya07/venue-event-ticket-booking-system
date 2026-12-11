@@ -9,6 +9,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { ApiError } from '../../lib/api/client';
 import { EVENT_CATEGORIES, type EventCategory, type VenueEvent } from '../../lib/api/types';
 import { paiseToRupeesInput, rupeesToPaise } from '../../lib/currency';
@@ -142,7 +143,16 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
   };
 
   if (mode === 'edit' && eventsQuery.isLoading) {
-    return <p className="text-sm text-muted">Loading event details...</p>;
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <div className="rounded-xl border border-border bg-surface p-6 space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      </div>
+    );
   }
 
   if (mode === 'edit' && !eventsQuery.isLoading && !existingEvent) {

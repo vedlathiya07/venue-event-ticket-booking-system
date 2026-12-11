@@ -150,5 +150,13 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **GREEN:** Implemented `adminApi.ts`, `AdminEventsPage.tsx`, `AdminEventFormPage.tsx`, `AddSeatsDialog.tsx`, `DeleteEventDialog.tsx`, lazy-loaded admin routes, and fixed `Dialog.tsx` `onClose` ref to prevent focus theft on re-render. `npm run test:web` passed (20/20) (commit `ea33514`).
 
 ### Slice G — Playwright End-to-End Verification & Visual Polish (`REQ-FE-06`)
-- **VERIFICATION:** `e2e/venue.spec.ts` + `e2e/startApi.ts` verified full register/discover/book/cancel/restore, admin CRUD + add-seats + delete, RBAC guard, sold-out guard, logout cache isolation, and mobile `375px` layout (`npm run test:e2e`, 3/3 passed). Visual screenshot inspection identified button wrapping in admin table, fixed via `whitespace-nowrap` in `Button.tsx`.
+- **VERIFICATION:** `e2e/venue.spec.ts` + `e2e/startApi.ts` verified full register/discover/book/cancel/restore, admin CRUD + add-seats + delete, RBAC guard, sold-out guard, logout cache isolation, and mobile `375px` layout (`npm run test:e2e`, 3/3 passed). Visual screenshot inspection identified button wrapping in admin table, fixed via `whitespace-nowrap` in `Button.tsx` (commit `6922249`).
+
+---
+
+## Milestone 7 — UI/UX Refinement, Accessibility & QA
+
+### `AUD-02` — URL Query Parameter Sanitization (`REQ-FE-02`)
+- **RED:** `apps/web/tests/events.test.tsx` — `npm run test:web` failed when `/events?category=INVALID_CAT&minPrice=abc` sent `INVALID_CAT` to `/api/events/search` (commit `44f1da5`).
+- **GREEN:** Added `parseCategoryParam` and `parsePriceParam` in `EventsPage.tsx`, collapsible mobile filters (`AUD-01`), `aria-live="polite"` regions (`AUD-03`), `AdminEventFormPage` loading skeleton, and distinct category SVG motifs in `categoryVisuals.tsx` (`AUD-05`). `npm run test:web` passed (21/21).
 

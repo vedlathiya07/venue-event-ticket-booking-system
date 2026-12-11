@@ -194,7 +194,10 @@ export function BookingDialog({
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-4 space-y-2 text-sm">
+          <div
+            aria-live="polite"
+            className="rounded-lg border border-border bg-surface p-4 space-y-2 text-sm"
+          >
             <div className="flex justify-between">
               <span className="text-muted">Price per ticket</span>
               <span className="text-ink">{formatInr(event.ticketPrice)}</span>

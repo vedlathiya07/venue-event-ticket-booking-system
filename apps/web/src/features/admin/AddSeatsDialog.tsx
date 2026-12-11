@@ -94,7 +94,7 @@ export function AddSeatsDialog({
           onChange={(e) => setSeatsInput(e.target.value)}
         />
 
-        <p className="text-sm font-medium text-primary">
+        <p aria-live="polite" className="text-sm font-medium text-primary">
           Resulting inventory: {previewTotal} seats
         </p>
 
