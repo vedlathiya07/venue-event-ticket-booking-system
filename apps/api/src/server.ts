@@ -1,0 +1,34 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadEnv } from './config/env.js';
+import { createDatabaseConnection } from './database/connection.js';
+import { runMigrations } from './database/migrator.js';
+import { createApp } from './app.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const apiRoot = path.resolve(__dirname, '..');
+
+const env = loadEnv();
+const dbPath = path.isAbsolute(env.DATABASE_PATH)
+  ? env.DATABASE_PATH
+  : path.resolve(apiRoot, env.DATABASE_PATH);
+
+const db = createDatabaseConnection(dbPath);
+runMigrations(db);
+
+const app = createApp({ db, env });
+
+const server = app.listen(env.PORT, () => {
+  console.log(`Venue API listening on http://localhost:${env.PORT}`);
+});
+
+function shutdown(signal: string): void {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  server.close(() => {
+    db.close();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
