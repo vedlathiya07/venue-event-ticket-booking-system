@@ -135,5 +135,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice C — Event Discovery & Search (`REQ-FE-02`)
 - **RED:** `apps/web/tests/events.test.tsx` — `npm run test:web` failed on placeholder `EventsPage` (commit `95e9abf`).
-- **GREEN:** Implemented `eventsApi.ts`, `categoryVisuals.tsx`, `EventCard.tsx`, and `EventsPage.tsx` with debounced search, URL query sync, sold-out/started disable states, and loading/empty/error states. `npm run test:web` passed (14/14).
+- **GREEN:** Implemented `eventsApi.ts`, `categoryVisuals.tsx`, `EventCard.tsx`, and `EventsPage.tsx` with debounced search, URL query sync, sold-out/started disable states, and loading/empty/error states. `npm run test:web` passed (14/14) (commit `7a6220d`).
+
+### Slice D — Booking Dialog & Confirmation (`REQ-FE-03`)
+- **RED:** `apps/web/tests/booking.test.tsx` — `npm run test:web` failed with `Unable to find role="dialog"` (commit `c3eb289`).
+- **GREEN:** Implemented `bookingsApi.ts` and `BookingDialog.tsx` with quantity stepper, live estimate, reservation notice, confirmation reference view, and conflict/network handling. `npm run test:web` passed (16/16).
 

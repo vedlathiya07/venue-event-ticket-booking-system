@@ -11,6 +11,7 @@ import { EVENT_CATEGORIES, type EventCategory, type VenueEvent } from '../../lib
 import { rupeesToPaise } from '../../lib/currency';
 import { toUtcIsoFromLocal } from '../../lib/datetime';
 import { getCategoryLabel } from './categoryVisuals';
+import { BookingDialog } from '../bookings/BookingDialog';
 import { EventCard } from './EventCard';
 import {
   eventKeys,
@@ -20,9 +21,10 @@ import {
   type EventSearchParams,
 } from './eventsApi';
 
-export function EventsPage({ onSelectBook }: { onSelectBook?: (event: VenueEvent) => void }) {
+export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<VenueEvent | null>(null);
 
   const [nameInput, setNameInput] = useState(() => searchParams.get('name') ?? '');
   const [venueInput, setVenueInput] = useState(() => searchParams.get('venue') ?? '');
@@ -292,12 +294,18 @@ export function EventsPage({ onSelectBook }: { onSelectBook?: (event: VenueEvent
               <EventCard
                 key={event.id}
                 event={event}
-                onBook={(evt) => onSelectBook?.(evt)}
+                onBook={(evt) => setSelectedEvent(evt)}
               />
             ))}
           </div>
         )}
       </section>
+
+      <BookingDialog
+        event={selectedEvent}
+        open={selectedEvent !== null}
+        onClose={() => setSelectedEvent(null)}
+      />
     </div>
   );
 }
