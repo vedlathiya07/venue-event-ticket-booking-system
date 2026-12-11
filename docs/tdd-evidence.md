@@ -127,5 +127,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice A — Design System, Utilities, API Client & Dialog (`REQ-FE-06`)
 - **RED:** `apps/web/tests/lib.test.ts` & `apps/web/tests/ui.test.tsx` — `npm run test:web` failed due to missing modules (commit `ab34d69`).
-- **GREEN:** Implemented design tokens in `styles/index.css`, `currency.ts`, `datetime.ts`, `api/client.ts`, `queryClient.ts`, and accessible `ui/` primitives (`Button`, `Input`, `Select`, `Badge`, `Alert`, `Dialog`, `Skeleton`). `npm run test:web` passed (7/7).
+- **GREEN:** Implemented design tokens in `styles/index.css`, `currency.ts`, `datetime.ts`, `api/client.ts`, `queryClient.ts`, and accessible `ui/` primitives (`Button`, `Input`, `Select`, `Badge`, `Alert`, `Dialog`, `Skeleton`). `npm run test:web` passed (7/7) (commit `ed26b21`).
+
+### Slice B — Authentication, Session Restoration & Route Guards (`REQ-FE-01`)
+- **RED:** `apps/web/tests/auth.test.tsx` — `npm run test:web` failed due to missing `AppRoutes` (commit `7052c24`).
+- **GREEN:** Implemented `authApi.ts`, `useSession.ts`, `AppShell.tsx`, `AuthLayout.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`, `RouteGuards.tsx`, and `AppRoutes.tsx`. `npm run test:web` passed (12/12).
 
