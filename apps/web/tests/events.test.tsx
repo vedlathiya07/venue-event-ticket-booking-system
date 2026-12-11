@@ -1,0 +1,142 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../src/app/router/AppRoutes';
+import { createQueryClient } from '../src/lib/queryClient';
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+const sampleEvents = [
+  {
+    id: 'evt-1',
+    eventCode: 'CON-2026-INDIE',
+    name: 'Greenhouse Sessions',
+    venue: 'Botanical Amphitheatre, Bengaluru',
+    category: 'CONCERT',
+    description: 'Intimate acoustic evening.',
+    eventDate: '2026-12-25T18:00:00.000Z',
+    ticketPrice: 45000,
+    availableSeats: 120,
+    createdAt: '2026-12-10T00:00:00.000Z',
+    updatedAt: '2026-12-10T00:00:00.000Z',
+  },
+  {
+    id: 'evt-2',
+    eventCode: 'WKS-2026-CERAM',
+    name: 'Stoneware Intensive',
+    venue: 'Kiln Studio, Ahmedabad',
+    category: 'WORKSHOP',
+    description: null,
+    eventDate: '2026-12-28T11:00:00.000Z',
+    ticketPrice: 0,
+    availableSeats: 0,
+    createdAt: '2026-12-10T00:00:00.000Z',
+    updatedAt: '2026-12-10T00:00:00.000Z',
+  },
+];
+
+function renderEvents() {
+  const queryClient = createQueryClient();
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={['/events']}>
+        <AppRoutes />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('Event Discovery — Slice C', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('displays upcoming events, formatted prices, seat counts, and disables sold-out Book button', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({
+            user: {
+              id: 'u-1',
+              name: 'Aarav',
+              email: 'aarav@example.com',
+              role: 'USER',
+              createdAt: '2026-12-10T00:00:00.000Z',
+            },
+          });
+        }
+        if (url.includes('/api/events')) {
+          return jsonResponse({ events: sampleEvents });
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    renderEvents();
+
+    expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
+    expect(screen.getByText('₹450.00')).toBeInTheDocument();
+    expect(screen.getByText(/120 seats available/i)).toBeInTheDocument();
+
+    expect(screen.getByText('Stoneware Intensive')).toBeInTheDocument();
+    expect(screen.getByText('Free')).toBeInTheDocument();
+
+    const bookButtons = screen.getAllByRole('button', { name: /book|sold out/i });
+    expect(bookButtons[0]).toBeEnabled();
+    expect(bookButtons[1]).toBeDisabled();
+  });
+
+  it('connects name, venue, and category filters to /api/events/search and supports empty state', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/auth/me')) {
+        return jsonResponse({
+          user: {
+            id: 'u-1',
+            name: 'Aarav',
+            email: 'aarav@example.com',
+            role: 'USER',
+            createdAt: '2026-12-10T00:00:00.000Z',
+          },
+        });
+      }
+      if (url.includes('/api/events/search')) {
+        return jsonResponse({ events: [] });
+      }
+      if (url.endsWith('/api/events')) {
+        return jsonResponse({ events: sampleEvents });
+      }
+      return jsonResponse({}, 404);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const user = userEvent.setup();
+    renderEvents();
+
+    expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/search by event name/i), 'Nonexistent');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'CONCERT');
+
+    await waitFor(() => {
+      const searchCalls = fetchMock.mock.calls.filter((c) =>
+        String(c[0]).includes('/api/events/search'),
+      );
+      expect(searchCalls.length).toBeGreaterThan(0);
+      const lastUrl = String(searchCalls[searchCalls.length - 1]![0]);
+      expect(lastUrl).toContain('name=Nonexistent');
+      expect(lastUrl).toContain('category=CONCERT');
+    });
+
+    expect(await screen.findByText(/no upcoming events match your filters/i)).toBeInTheDocument();
+  });
+});
