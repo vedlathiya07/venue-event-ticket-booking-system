@@ -1,6 +1,6 @@
 import type { Clock } from '../../shared/clock.js';
 import { BookingsRepository } from './bookings.repository.js';
-import type { BookingRecord } from './bookings.types.js';
+import type { BookingRecord, UserBookingView } from './bookings.types.js';
 
 export class BookingsService {
   constructor(
@@ -15,5 +15,9 @@ export class BookingsService {
       tickets: input.tickets,
       nowIso: this.clock().toISOString(),
     });
+  }
+
+  listUserBookings(userId: string): UserBookingView[] {
+    return this.repo.listByUser(userId);
   }
 }

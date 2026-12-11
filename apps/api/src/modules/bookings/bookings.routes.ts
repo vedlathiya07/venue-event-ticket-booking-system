@@ -20,6 +20,7 @@ export function createBookingsRouter(deps: {
   const authenticate = createAuthenticateMiddleware(deps.db, deps.env);
 
   router.post('/events/:id/book', authenticate, controller.book);
+  router.get('/bookings/me', authenticate, controller.listMine);
 
   return router;
 }

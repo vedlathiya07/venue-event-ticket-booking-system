@@ -93,5 +93,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **VERIFICATION:** `tests/bookings/book.integration.test.ts` — added comprehensive behavioral tests for ticket quantity validation, past/started/deleted event rejection, exact seat depletion & restocking, server-side paise calculation & overflow guard, historical price preservation, and JWT-derived ownership (`npm run test:api`, 41/41 passed) (commit `1715add`).
 
 ### Cycles G–I — Transaction Rollback, Worker-Thread Concurrency & Admin Contention (`REQ-BKG-03`, `REQ-BKG-04`)
-- **VERIFICATION:** `tests/bookings/rollback.integration.test.ts` verified full rollback via `BEFORE INSERT` abort trigger; `tests/bookings/concurrency.integration.test.ts` + `bookingWorker.ts` verified 4 simultaneous worker-thread contention scenarios (`Atomics` barrier, independent SQLite connections) and concurrent `add-seats` / `softDeleteEvent` serialization (`npm run test:api`, 47/47 passed).
+- **VERIFICATION:** `tests/bookings/rollback.integration.test.ts` verified full rollback via `BEFORE INSERT` abort trigger; `tests/bookings/concurrency.integration.test.ts` + `bookingWorker.ts` verified 4 simultaneous worker-thread contention scenarios (`Atomics` barrier, independent SQLite connections) and concurrent `add-seats` / `softDeleteEvent` serialization (`npm run test:api`, 47/47 passed) (commit `880a95b`).
+
+### Cycle J — User-Scoped Booking History (`REQ-BKG-05`)
+- **RED:** `tests/bookings/my-bookings.integration.test.ts` — `npm run test:api` failed with `404` on `GET /api/bookings/me` (commit `a6b6943`).
+- **GREEN:** Implemented `BookingsRepository.listByUser` (single `INNER JOIN` query, newest first), `BookingsService.listUserBookings`, `BookingsController.listMine`, and `GET /api/bookings/me`. `npm run test:api` passed (49/49).
 

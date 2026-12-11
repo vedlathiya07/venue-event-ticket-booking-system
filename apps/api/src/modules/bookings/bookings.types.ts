@@ -12,3 +12,24 @@ export interface BookingRecord {
   bookedAt: string;
   cancelledAt: string | null;
 }
+
+export interface UserBookingView {
+  id: string;
+  bookingReference: string;
+  eventId: string;
+  tickets: number;
+  ticketPriceAtBooking: number;
+  totalPrice: number;
+  status: BookingStatus;
+  bookedAt: string;
+  cancelledAt: string | null;
+  event: {
+    id: string;
+    eventCode: string;
+    name: string;
+    venue: string;
+    category: string;
+    eventDate: string;
+    deleted: boolean;
+  };
+}

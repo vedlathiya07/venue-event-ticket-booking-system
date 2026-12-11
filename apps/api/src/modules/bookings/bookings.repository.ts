@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
 import { AppError, conflict, notFound } from '../../shared/errors.js';
-import type { BookingRecord } from './bookings.types.js';
+import type { BookingRecord, BookingStatus, UserBookingView } from './bookings.types.js';
 
 interface EventBookingSnapshot {
   id: string;
@@ -23,7 +23,7 @@ export class BookingsRepository {
     tickets: number;
     nowIso: string;
   }): BookingRecord {
-    const tx = this.db.transaction(() => {
+    const tx = this.db.transaction((): BookingRecord => {
       const event = this.db
         .prepare(
           `SELECT id, event_date, ticket_price, available_seats
@@ -104,5 +104,69 @@ export class BookingsRepository {
     });
 
     return tx.immediate();
+  }
+
+  listByUser(userId: string): UserBookingView[] {
+    const rows = this.db
+      .prepare(
+        `SELECT
+           b.id,
+           b.booking_reference,
+           b.event_id,
+           b.tickets,
+           b.ticket_price_at_booking,
+           b.total_price,
+           b.status,
+           b.booked_at,
+           b.cancelled_at,
+           e.event_code,
+           e.name AS event_name,
+           e.venue AS event_venue,
+           e.category AS event_category,
+           e.event_date,
+           e.deleted_at
+         FROM bookings b
+         INNER JOIN events e ON e.id = b.event_id
+         WHERE b.user_id = ?
+         ORDER BY b.booked_at DESC, b.id DESC`,
+      )
+      .all(userId) as Array<{
+      id: string;
+      booking_reference: string;
+      event_id: string;
+      tickets: number;
+      ticket_price_at_booking: number;
+      total_price: number;
+      status: BookingStatus;
+      booked_at: string;
+      cancelled_at: string | null;
+      event_code: string;
+      event_name: string;
+      event_venue: string;
+      event_category: string;
+      event_date: string;
+      deleted_at: string | null;
+    }>;
+
+    return rows.map((row) => ({
+      id: row.id,
+      bookingReference: row.booking_reference,
+      eventId: row.event_id,
+      tickets: row.tickets,
+      ticketPriceAtBooking: row.ticket_price_at_booking,
+      totalPrice: row.total_price,
+      status: row.status,
+      bookedAt: row.booked_at,
+      cancelledAt: row.cancelled_at,
+      event: {
+        id: row.event_id,
+        eventCode: row.event_code,
+        name: row.event_name,
+        venue: row.event_venue,
+        category: row.event_category,
+        eventDate: row.event_date,
+        deleted: row.deleted_at !== null,
+      },
+    }));
   }
 }

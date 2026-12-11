@@ -56,6 +56,11 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 - **Decision:** Event codes are trimmed and uppercased (`trim().toUpperCase()`) before validation, persistence, and lookup, backed by SQLite `UNIQUE(event_code)`. Search `name` and `venue` filters escape `%`, `_`, and `\` so user input is treated as literal substrings rather than SQL wildcards.
 - **Trade-off:** Prevents near-duplicate codes like `con-2026` vs `CON-2026` and avoids surprising wildcard behavior in search.
 
+### 9. Booking Transaction Sequence & Worker-Thread Concurrency Verification
+- **Decision:** `BookingsRepository.createBookingAtomic` executes inside `db.transaction(...).immediate()`, reading the event, verifying `deleted_at IS NULL`, `event_date > nowIso`, `available_seats >= tickets`, and `Number.isSafeInteger(ticket_price * tickets)`, then running a conditional `UPDATE events SET available_seats = available_seats - ? WHERE id = ? AND available_seats >= ? AND deleted_at IS NULL AND event_date > ?` before inserting the `CONFIRMED` booking.
+- **Concurrency Verification:** `tests/bookings/concurrency.integration.test.ts` spawns Node `worker_threads` synchronized with a `SharedArrayBuffer` + `Atomics` barrier where each worker opens an independent `better-sqlite3` connection to the same file-backed SQLite database.
+- **Trade-off:** Serializing writers with `BEGIN IMMEDIATE` + `busy_timeout = 5000` guarantees zero overselling and full rollback on failure without application-level locks.
+
 ### 8. Server State via TanStack Query
 - **Decision:** Use TanStack Query for all API fetching, caching, request cancellation (`AbortSignal`), and mutation invalidation; use local React state / React Hook Form for UI-only state.
 - **Trade-off:** Avoids Redux boilerplate and stale client caches after bookings/cancellations.

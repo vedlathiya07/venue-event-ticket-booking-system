@@ -24,4 +24,16 @@ export class BookingsController {
       next(err);
     }
   };
+
+  listMine = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      if (!req.user) {
+        throw unauthorized('Authentication required');
+      }
+      const bookings = this.service.listUserBookings(req.user.id);
+      res.status(200).json({ bookings });
+    } catch (err) {
+      next(err);
+    }
+  };
 }
