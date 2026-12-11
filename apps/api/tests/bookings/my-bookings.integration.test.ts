@@ -133,6 +133,7 @@ describe('GET /api/bookings/me — Cycle J: User-scoped booking history', () => 
       id: 'bkg-cancelled-1',
       bookingReference: 'VEN-CAN01',
       status: 'CANCELLED',
+      canCancel: false,
       tickets: 1,
       ticketPriceAtBooking: 60000,
       totalPrice: 60000,
@@ -148,6 +149,7 @@ describe('GET /api/bookings/me — Cycle J: User-scoped booking history', () => 
     expect(res.body.bookings[1]).toMatchObject({
       id: b1.body.booking.id,
       status: 'CONFIRMED',
+      canCancel: false, // eventDate has passed
       tickets: 2,
       ticketPriceAtBooking: 40000,
       totalPrice: 80000,

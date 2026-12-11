@@ -112,5 +112,12 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **GREEN:** Returned `403 BOOKING_CANCELLATION_FORBIDDEN` for non-owners (including admins), verified `404`, `409 BOOKING_ALREADY_CANCELLED`, `eventDate > now` boundaries (1ms before, exact start, after start, rescheduled), and immutable historical prices. `npm run test:api` passed (52/52) (commit `dedf40e`).
 
 ### Cycles F–H — Cancellation Rollback & Worker-Thread Concurrency (`REQ-CAN-02`)
-- **VERIFICATION:** `tests/bookings/rollback.integration.test.ts` verified full rollback via `BEFORE UPDATE ON events` abort trigger; `tests/bookings/cancel-concurrency.integration.test.ts` verified simultaneous same-booking cancellation (restores at most once), distinct-booking cancellations, and mixed cancel/book/add-seats/soft-delete serialization (`npm run test:api`, 57/57 passed).
+- **VERIFICATION:** `tests/bookings/rollback.integration.test.ts` verified full rollback via `BEFORE UPDATE ON events` abort trigger; `tests/bookings/cancel-concurrency.integration.test.ts` verified simultaneous same-booking cancellation (restores at most once), distinct-booking cancellations, and mixed cancel/book/add-seats/soft-delete serialization (`npm run test:api`, 57/57 passed) (commit `33d685d`).
+
+### Cycle I — Capacity-Preserving `add-seats` Overflow Guard (`REQ-CAN-02`)
+- **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `expected 200 to be 400` when `add-seats` pushed `availableSeats + confirmedBookedSeats > Number.MAX_SAFE_INTEGER` (commit `5cd495b`).
+- **GREEN:** Updated `EventsRepository.addSeats` to check `available_seats + seats + confirmedSeats` within `BEGIN IMMEDIATE`, returning `400 INVENTORY_OUT_OF_RANGE`.
+
+### Cycle J — `GET /api/bookings/me` `canCancel` Flag (`REQ-CAN-03`)
+- **VERIFICATION:** `tests/bookings/my-bookings.integration.test.ts` verified `canCancel: false` for cancelled and past bookings (`npm run test:api`, 58/58 passed).
 

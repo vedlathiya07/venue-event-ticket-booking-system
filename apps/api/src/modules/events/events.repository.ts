@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { AppError, badRequest, conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
+import { AppError, conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
 import type { SearchEventsFilters, UpdateEventInput } from './events.schema.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
@@ -249,8 +249,20 @@ export class EventsRepository {
         throw conflict('EVENT_ALREADY_STARTED', 'Cannot add seats to an event that has started');
       }
 
-      if (!Number.isSafeInteger(existing.available_seats + seats)) {
-        throw badRequest('Seat addition would exceed safe integer limit');
+      const confirmedRow = this.db
+        .prepare(
+          "SELECT COALESCE(SUM(tickets), 0) AS sum FROM bookings WHERE event_id = ? AND status = 'CONFIRMED'",
+        )
+        .get(id) as { sum: number };
+
+      const newAvailable = existing.available_seats + seats;
+      const totalCapacity = newAvailable + confirmedRow.sum;
+      if (!Number.isSafeInteger(newAvailable) || !Number.isSafeInteger(totalCapacity)) {
+        throw new AppError(
+          400,
+          'INVENTORY_OUT_OF_RANGE',
+          'Seat addition would exceed safe integer capacity',
+        );
       }
 
       this.db
