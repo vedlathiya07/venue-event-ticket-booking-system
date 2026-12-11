@@ -6,6 +6,7 @@ import type Database from 'better-sqlite3';
 import { errorHandler } from './middleware/errorHandler.js';
 import { systemClock, type Clock } from './shared/clock.js';
 import { loadEnv, type EnvConfig } from './config/env.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
 
 export interface AppDependencies {
   db: Database.Database;
@@ -13,7 +14,7 @@ export interface AppDependencies {
   env?: EnvConfig;
 }
 
-export function createApp({ db, clock: _clock = systemClock, env = loadEnv() }: AppDependencies): Express {
+export function createApp({ db, clock = systemClock, env = loadEnv() }: AppDependencies): Express {
   const app = express();
 
   app.use(helmet());
@@ -33,6 +34,8 @@ export function createApp({ db, clock: _clock = systemClock, env = loadEnv() }: 
       service: 'venue-api',
     });
   });
+
+  app.use('/api/auth', createAuthRouter({ db, env, clock }));
 
   app.use(errorHandler);
   return app;

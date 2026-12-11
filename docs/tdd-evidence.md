@@ -6,4 +6,7 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ## Milestone 2 — Authentication & Authorization
 
-*(Entries appended as each TDD cycle is executed.)*
+### Cycle A — Successful User Registration (`REQ-AUTH-01`)
+- **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `09d386a`).
+- **GREEN:** Implemented `AuthRepository`, `AuthService` (bcrypt cost 10, `USER` role), `AuthController`, `auth.routes.ts`, and wired `/api/auth` in `app.ts`. `npm run test:api` passed (2/2).
+
