@@ -61,7 +61,7 @@ async function seed(): Promise<void> {
         description:
           'An intimate open-air evening of stripped-back acoustic sets under the conservatory canopy.',
         eventDate: daysFromNowIso(7, 19),
-        ticketPrice: 4500,
+        ticketPrice: 45000,
         availableSeats: 120,
       },
       {
@@ -73,7 +73,7 @@ async function seed(): Promise<void> {
         description:
           'Full-day practitioner conference on TDD, evolutionary architecture, and sustainable delivery.',
         eventDate: daysFromNowIso(14, 9),
-        ticketPrice: 12900,
+        ticketPrice: 129000,
         availableSeats: 85,
       },
       {
@@ -85,7 +85,7 @@ async function seed(): Promise<void> {
         description:
           'A contemporary two-act drama exploring memory, architecture, and family resilience.',
         eventDate: daysFromNowIso(21, 19),
-        ticketPrice: 6500,
+        ticketPrice: 65000,
         availableSeats: 48,
       },
       {
@@ -97,7 +97,7 @@ async function seed(): Promise<void> {
         description:
           'Evening floodlit 10K and 5K track finals featuring regional club relays.',
         eventDate: daysFromNowIso(28, 17),
-        ticketPrice: 3000,
+        ticketPrice: 30000,
         availableSeats: 250,
       },
       {
@@ -109,7 +109,7 @@ async function seed(): Promise<void> {
         description:
           'Hands-on weekend studio workshop covering centering, trimming, and matte mineral glazes.',
         eventDate: daysFromNowIso(10, 11),
-        ticketPrice: 8000,
+        ticketPrice: 80000,
         availableSeats: 0,
       },
       {
@@ -121,7 +121,7 @@ async function seed(): Promise<void> {
         description:
           'Two stages of modern jazz quartets paired with regional roasters and culinary makers.',
         eventDate: daysFromNowIso(35, 16),
-        ticketPrice: 9500,
+        ticketPrice: 95000,
         availableSeats: 160,
       },
     ];
@@ -162,8 +162,8 @@ async function seed(): Promise<void> {
           '11111111-1111-4111-8111-111111111111',
           'evt-001',
           2,
-          4500,
-          9000,
+          45000,
+          90000,
           now,
         );
       }

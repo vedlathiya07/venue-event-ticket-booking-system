@@ -37,16 +37,16 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 - **Trade-off:** `BEGIN IMMEDIATE` acquires the SQLite write lock upfront, serializing concurrent writers cleanly without deadlocks or TOCTOU race conditions. Combined with `CHECK (available_seats >= 0)` at the schema level, overselling and double-restoration are impossible even under concurrent connections.
 
 ### 4. Integer Minor Units for Money
-- **Decision:** Store `ticket_price`, `ticket_price_at_booking`, and `total_price` as integer cents (`INTEGER`) in SQLite and transfer integers in JSON payloads.
-- **Trade-off:** Eliminates IEEE-754 floating-point rounding errors (e.g., `19.99 * 3`). Clients format minor units for display.
+- **Decision:** Store `ticket_price`, `ticket_price_at_booking`, and `total_price` as integer INR paise (`INTEGER`) in SQLite and transfer integers in JSON payloads (`100 paise = ₹1.00`).
+- **Trade-off:** Eliminates IEEE-754 floating-point rounding errors (e.g., `499.99 * 3`). Clients format paise to INR (`₹`) for display.
 
 ### 5. Soft Deletion for Events
 - **Decision:** `DELETE /api/events/:id` sets `deleted_at` instead of issuing `DELETE FROM events`. Deletion is rejected with `409 Conflict` if the event has `CONFIRMED` future bookings.
 - **Trade-off:** Preserves historical `bookings` foreign-key integrity and keeps `event_code` uniqueness intact across deleted records, at the cost of filtering `deleted_at IS NULL` in active queries.
 
 ### 6. Dual JWT Transport (`HttpOnly` Cookie + `Bearer` Header)
-- **Decision:** Login/Register sets an `HttpOnly`, `SameSite=Lax` cookie (`venue_token`) and also accepts `Authorization: Bearer <token>`. State-changing cookie requests check `Origin`/`Referer` when present.
-- **Trade-off:** Protects the SPA against XSS token theft while keeping REST API testing and CLI/Supertest consumers ergonomic.
+- **Decision:** Login/Register sets an `HttpOnly`, `SameSite=Lax` cookie (`venue_token`, `Secure` in production) for the SPA, and middleware also accepts `Authorization: Bearer <token>` for API/test clients. If both are sent with differing tokens, the API rejects with `401 CONFLICTING_CREDENTIALS`. Cookie-authenticated state-changing requests enforce `Origin`/`Referer` verification against `CORS_ORIGIN`.
+- **Trade-off:** Protects the SPA against XSS token theft (no `localStorage`) while keeping REST API testing ergonomic. Note: `POST /api/auth/logout` clears the browser cookie; stateless Bearer tokens are not server-side revoked and remain valid until `exp`.
 
 ### 7. Injectable Clock for Time-Sensitive Domain Logic
 - **Decision:** Services accept an optional `clock: () => Date` (defaulting to `() => new Date()`).

@@ -66,7 +66,7 @@
 
 1. **Currency & Monetary Units:**  
    - *Ambiguity:* The PDF mentions `ticket price` without specifying currency or decimal vs integer representation.  
-   - *Assumption:* All monetary values (`ticketPrice`, `ticketPriceAtBooking`, `totalPrice`) are stored in the database and transmitted in API payloads as **integer minor units (paise/cents)** (e.g., `15000` = ₹150.00 or `$150.00` formatted on frontend; we will use INR `₹` or USD `$` consistently—let's use **INR (`₹`)** or **USD (`$`)**? Actually, Incubyte is an Indian software craftsperson company, or `$` is universal; let's format with `₹` or `$`—let's use `₹` (INR) or `$`? Let's check: `$` or `₹` doesn't change the integer minor-unit math, let's document `USD ($)` or `INR (₹)` clearly in `docs/api.md`. Let's use `USD ($)` in cents (`100` = `$1.00`) as it's standard in international katas, and format cleanly via `Intl.NumberFormat`).
+   - *Assumption:* All monetary values (`ticketPrice`, `ticketPriceAtBooking`, `totalPrice`) are stored in the database and transmitted in API payloads as **integer minor units (INR paise)** where `100 paise = ₹1.00` (e.g., `45000` = `₹450.00`). Frontend formats values using `en-IN` / `INR`.
 2. **Event Categories:**  
    - *Ambiguity:* PDF lists examples `(e.g., concert, conference, sports, theatre)`.  
    - *Assumption:* Support a well-defined set of categories (`CONCERT`, `CONFERENCE`, `SPORTS`, `THEATRE`, `WORKSHOP`, `FESTIVAL`) validated via Zod, normalized case-insensitively on input/search.
