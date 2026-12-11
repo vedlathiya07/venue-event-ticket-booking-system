@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import type Database from 'better-sqlite3';
 import type { EnvConfig } from '../../config/env.js';
 import type { Clock } from '../../shared/clock.js';
+import { createAuthenticateMiddleware } from '../../middleware/authMiddleware.js';
 import { AuthRepository } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
@@ -17,6 +18,7 @@ export function createAuthRouter(deps: {
   const repo = new AuthRepository(deps.db);
   const service = new AuthService(repo, deps.env, deps.clock);
   const controller = new AuthController(service, deps.env);
+  const authenticate = createAuthenticateMiddleware(deps.db, deps.env);
 
   const maxRequests =
     deps.authRateLimitMax ?? (deps.env.NODE_ENV === 'test' ? 0 : 20);
@@ -42,6 +44,9 @@ export function createAuthRouter(deps: {
     router.post('/register', controller.register);
     router.post('/login', controller.login);
   }
+
+  router.get('/me', authenticate, controller.me);
+  router.post('/logout', authenticate, controller.logout);
 
   return router;
 }

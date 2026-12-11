@@ -28,5 +28,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle F — Invalid Login & Auth Rate Limiting (`REQ-AUTH-03`)
 - **RED:** `tests/auth/login.integration.test.ts` — `npm run test:api` failed with `expected 401 to be 429` on rate-limit test (commit `2ebf932`).
-- **GREEN:** Added scoped `express-rate-limit` on `/api/auth/register` and `/api/auth/login` (configurable via `authRateLimitMax`, disabled by default in `NODE_ENV=test` for deterministic tests). `npm run test:api` passed (13/13).
+- **GREEN:** Added scoped `express-rate-limit` on `/api/auth/register` and `/api/auth/login` (configurable via `authRateLimitMax`, disabled by default in `NODE_ENV=test` for deterministic tests). `npm run test:api` passed (13/13) (commit `9aac4f5`).
+
+### Cycle G — Authentication Middleware, Dual Transport & CSRF (`REQ-AUTH-04`)
+- **RED:** `tests/auth/middleware.integration.test.ts` — `npm run test:api` failed with 404 across all 4 tests (commit `dfb4597`).
+- **GREEN:** Implemented `createAuthenticateMiddleware` (Bearer + HttpOnly cookie, conflicting credential rejection, DB user lookup, CSRF Origin verification), `GET /api/auth/me`, and `POST /api/auth/logout`. `npm run test:api` passed (17/17).
 

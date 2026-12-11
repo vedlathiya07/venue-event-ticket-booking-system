@@ -30,3 +30,20 @@ export function setAuthCookie(res: Response, token: string, env: EnvConfig): voi
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
+
+export function clearAuthCookie(res: Response, env: EnvConfig): void {
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.COOKIE_SECURE || env.NODE_ENV === 'production',
+    path: '/',
+  });
+}
+
+export function verifyAuthToken(token: string, env: EnvConfig): AuthTokenPayload {
+  const decoded = jwt.verify(token, env.JWT_SECRET);
+  if (typeof decoded === 'string' || !decoded.sub || !decoded.role) {
+    throw new Error('Invalid token payload');
+  }
+  return decoded as AuthTokenPayload;
+}

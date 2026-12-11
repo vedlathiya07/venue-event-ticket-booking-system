@@ -3,7 +3,7 @@ import type { EnvConfig } from '../../config/env.js';
 import { parseWithSchema } from '../../shared/validate.js';
 import { loginSchema, registerSchema } from './auth.schema.js';
 import { AuthService } from './auth.service.js';
-import { setAuthCookie } from './auth.tokens.js';
+import { clearAuthCookie, setAuthCookie } from './auth.tokens.js';
 
 export class AuthController {
   constructor(
@@ -31,5 +31,14 @@ export class AuthController {
     } catch (err) {
       next(err);
     }
+  };
+
+  me = (req: Request, res: Response): void => {
+    res.status(200).json({ user: req.user });
+  };
+
+  logout = (_req: Request, res: Response): void => {
+    clearAuthCookie(res, this.env);
+    res.status(200).json({ message: 'Logged out successfully' });
   };
 }
