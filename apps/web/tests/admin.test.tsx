@@ -185,6 +185,6 @@ describe('Administrator Event Management — Slice F', () => {
 
     expect(await screen.findByText(/an event with this event code already exists/i)).toBeInTheDocument();
     expect(putBody).not.toBeNull();
-    expect(putBody?.availableSeats).toBeUndefined();
+    expect(putBody).not.toHaveProperty('availableSeats');
   });
 });
