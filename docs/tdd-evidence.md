@@ -147,5 +147,8 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice F — Administrator Event Management (`REQ-FE-05`)
 - **RED:** `apps/web/tests/admin.test.tsx` — `npm run test:web` failed on placeholder `/admin/events` and missing `/admin/events/new` (commit `69698d0`).
-- **GREEN:** Implemented `adminApi.ts`, `AdminEventsPage.tsx`, `AdminEventFormPage.tsx`, `AddSeatsDialog.tsx`, `DeleteEventDialog.tsx`, lazy-loaded admin routes, and fixed `Dialog.tsx` `onClose` ref to prevent focus theft on re-render. `npm run test:web` passed (20/20).
+- **GREEN:** Implemented `adminApi.ts`, `AdminEventsPage.tsx`, `AdminEventFormPage.tsx`, `AddSeatsDialog.tsx`, `DeleteEventDialog.tsx`, lazy-loaded admin routes, and fixed `Dialog.tsx` `onClose` ref to prevent focus theft on re-render. `npm run test:web` passed (20/20) (commit `ea33514`).
+
+### Slice G — Playwright End-to-End Verification & Visual Polish (`REQ-FE-06`)
+- **VERIFICATION:** `e2e/venue.spec.ts` + `e2e/startApi.ts` verified full register/discover/book/cancel/restore, admin CRUD + add-seats + delete, RBAC guard, sold-out guard, logout cache isolation, and mobile `375px` layout (`npm run test:e2e`, 3/3 passed). Visual screenshot inspection identified button wrapping in admin table, fixed via `whitespace-nowrap` in `Button.tsx`.
 

@@ -12,6 +12,20 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
+  webServer: [
+    {
+      command: 'npx tsx e2e/startApi.ts',
+      port: 4000,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
+      command: 'npm run dev --workspace=apps/web',
+      port: 5173,
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+  ],
   projects: [
     {
       name: 'chromium',
