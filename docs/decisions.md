@@ -1,0 +1,57 @@
+# Engineering Decisions (`docs/decisions.md`)
+
+## Architecture Overview
+
+```text
+React SPA (Vite + Tailwind + TanStack Query)
+        │  HTTP / JSON (HttpOnly JWT cookie or Bearer token)
+        ▼
+Express REST API (Controllers + Zod Validation + Auth/RBAC Middleware)
+        │
+        ▼
+Feature Services (Business Rules + Clock Abstraction)
+        │
+        ▼
+Database Access & Transactions (better-sqlite3, BEGIN IMMEDIATE)
+        │
+        ▼
+Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
+```
+
+---
+
+## Key Architectural Decisions
+
+### 1. Feature-Oriented Modular Monolith
+- **Decision:** Structure `apps/api` and `apps/web` as a modular monolith organized by domain (`auth`, `events`, `bookings`) rather than microservices or generic layered CRUD.
+- **Trade-off:** Simpler local development, single-process transactions, and zero network serialization overhead between modules. If scale later required splitting, module boundaries (`modules/auth`, `modules/events`, `modules/bookings`) are already clean.
+
+### 2. Persistent SQLite with `better-sqlite3`
+- **Decision:** Use a file-backed SQLite database via `better-sqlite3` with WAL mode (`PRAGMA journal_mode = WAL`), `PRAGMA foreign_keys = ON`, and `PRAGMA busy_timeout = 5000`.
+- **Trade-off:** Synchronous driver API eliminates callback/promise interleaving inside a transaction, making `BEGIN IMMEDIATE` atomic blocks straightforward and deterministic. Single-writer lock limits horizontal multi-node scaling, which is an acceptable trade-off for a single-instance kata/assessment that explicitly prohibits in-memory databases and Docker requirements.
+
+### 3. Atomic Transactions for Booking & Cancellation
+- **Decision:** Wrap booking creation and cancellation in `db.transaction(...).immediate()`, paired with conditional SQL updates:
+  - Booking: `UPDATE events SET available_seats = available_seats - ? WHERE id = ? AND deleted_at IS NULL AND available_seats >= ? AND event_date > ?`
+  - Cancellation: `UPDATE bookings SET status = 'CANCELLED', cancelled_at = ? WHERE id = ? AND user_id = ? AND status = 'CONFIRMED'`
+- **Trade-off:** `BEGIN IMMEDIATE` acquires the SQLite write lock upfront, serializing concurrent writers cleanly without deadlocks or TOCTOU race conditions. Combined with `CHECK (available_seats >= 0)` at the schema level, overselling and double-restoration are impossible even under concurrent connections.
+
+### 4. Integer Minor Units for Money
+- **Decision:** Store `ticket_price`, `ticket_price_at_booking`, and `total_price` as integer cents (`INTEGER`) in SQLite and transfer integers in JSON payloads.
+- **Trade-off:** Eliminates IEEE-754 floating-point rounding errors (e.g., `19.99 * 3`). Clients format minor units for display.
+
+### 5. Soft Deletion for Events
+- **Decision:** `DELETE /api/events/:id` sets `deleted_at` instead of issuing `DELETE FROM events`. Deletion is rejected with `409 Conflict` if the event has `CONFIRMED` future bookings.
+- **Trade-off:** Preserves historical `bookings` foreign-key integrity and keeps `event_code` uniqueness intact across deleted records, at the cost of filtering `deleted_at IS NULL` in active queries.
+
+### 6. Dual JWT Transport (`HttpOnly` Cookie + `Bearer` Header)
+- **Decision:** Login/Register sets an `HttpOnly`, `SameSite=Lax` cookie (`venue_token`) and also accepts `Authorization: Bearer <token>`. State-changing cookie requests check `Origin`/`Referer` when present.
+- **Trade-off:** Protects the SPA against XSS token theft while keeping REST API testing and CLI/Supertest consumers ergonomic.
+
+### 7. Injectable Clock for Time-Sensitive Domain Logic
+- **Decision:** Services accept an optional `clock: () => Date` (defaulting to `() => new Date()`).
+- **Trade-off:** Enables deterministic testing of `event_date <= now` boundaries for booking and cancellation without `setTimeout` or global monkey-patching.
+
+### 8. Server State via TanStack Query
+- **Decision:** Use TanStack Query for all API fetching, caching, request cancellation (`AbortSignal`), and mutation invalidation; use local React state / React Hook Form for UI-only state.
+- **Trade-off:** Avoids Redux boilerplate and stale client caches after bookings/cancellations.
