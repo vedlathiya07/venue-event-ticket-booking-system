@@ -24,7 +24,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           </p>
         </div>
 
-        <p className="text-xs text-white/60">Venue Ticket Reservation Platform</p>
+        <p className="text-xs text-white/80">Venue Ticket Reservation Platform</p>
       </div>
 
       <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-6">

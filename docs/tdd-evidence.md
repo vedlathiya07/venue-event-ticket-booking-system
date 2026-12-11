@@ -158,5 +158,12 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### `AUD-02` — URL Query Parameter Sanitization (`REQ-FE-02`)
 - **RED:** `apps/web/tests/events.test.tsx` — `npm run test:web` failed when `/events?category=INVALID_CAT&minPrice=abc` sent `INVALID_CAT` to `/api/events/search` (commit `44f1da5`).
-- **GREEN:** Added `parseCategoryParam` and `parsePriceParam` in `EventsPage.tsx`, collapsible mobile filters (`AUD-01`), `aria-live="polite"` regions (`AUD-03`), `AdminEventFormPage` loading skeleton, and distinct category SVG motifs in `categoryVisuals.tsx` (`AUD-05`). `npm run test:web` passed (21/21).
+- **GREEN:** Added `parseCategoryParam` and `parsePriceParam` in `EventsPage.tsx`, collapsible mobile filters (`AUD-01`), `aria-live="polite"` regions (`AUD-03`), `AdminEventFormPage` loading skeleton, and distinct category SVG motifs in `categoryVisuals.tsx` (`AUD-05`). `npm run test:web` passed (21/21) (commit `bd0cdc0`).
+
+### `AUD-06` — Frontend Behavioral & Branch Coverage Expansion
+- **VERIFICATION:** Expanded `auth.test.tsx`, `events.test.tsx`, `booking.test.tsx`, `myBookings.test.tsx`, and `admin.test.tsx` to cover mobile nav toggle, booking network ambiguity, cancellation 409 conflict, edit-event round-trip, and registration byte-limit validation. `npm run test:coverage --workspace=apps/web` passed (8 test files, 27/27 tests, `93.71%` line coverage) (commit `8cedb17`).
+
+### `AUD-04` & `AUD-07` — Automated WCAG AA Accessibility, 9-Viewport Matrix & E2E Expansion
+- **DISCOVERY (RED via axe-core):** `@axe-core/playwright` scan in `e2e/venue.spec.ts` flagged `color-contrast` violation on `text-white/60` (`4.32:1` < `4.5:1`) in `apps/web/src/features/auth/AuthLayout.tsx`.
+- **GREEN:** Updated `AuthLayout.tsx` footer text to `text-white/80`, expanded `e2e/venue.spec.ts` with 9-viewport responsive overflow matrix (`320×568` to `1920×1080`), WCAG AA scans across 8 screens/dialogs, account-switching isolation, direct edit-route reload, and active-booking delete conflict, and regenerated 15 screenshots in `docs/screenshots/`. `npm run test:e2e` passed (3/3).
 
