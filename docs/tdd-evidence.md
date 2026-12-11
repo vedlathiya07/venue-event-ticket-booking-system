@@ -51,5 +51,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle A — Administrator Event Creation (`REQ-EVT-01`)
 - **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `8e8b2d4`).
-- **GREEN:** Implemented `EventsRepository`, `EventsService`, `EventsController`, `events.routes.ts`, and wired `/api/events` in `app.ts`. `npm run test:api` passed (22/22).
+- **GREEN:** Implemented `EventsRepository`, `EventsService`, `EventsController`, `events.routes.ts`, and wired `/api/events` in `app.ts`. `npm run test:api` passed (22/22) (commit `79eae0b`).
+
+### Cycles B–C — Event Authorization, Input Validation & Normalization (`REQ-AUTH-04`, `REQ-AUTH-05`, `REQ-EVT-01`)
+- **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `500` on invalid payloads and unnormalized `eventCode`/`category`/`eventDate` (commit `7c12b67`).
+- **GREEN:** Added `createEventSchema` with Zod validation, safe integer bounds, canonical uppercase `eventCode`/`category`, and UTC ISO normalization. `npm run test:api` passed (25/25).
 
