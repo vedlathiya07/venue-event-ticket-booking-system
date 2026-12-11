@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
-import { AppError, conflict, forbidden, notFound } from '../../shared/errors.js';
+import { AppError, conflict, notFound } from '../../shared/errors.js';
 import type {
   BookingRecord,
   BookingStatus,
@@ -222,7 +222,11 @@ export class BookingsRepository {
       }
 
       if (row.user_id !== input.userId) {
-        throw forbidden('You do not have permission to cancel this booking.');
+        throw new AppError(
+          403,
+          'BOOKING_CANCELLATION_FORBIDDEN',
+          'You do not have permission to cancel this booking.',
+        );
       }
 
       if (row.status !== 'CONFIRMED') {

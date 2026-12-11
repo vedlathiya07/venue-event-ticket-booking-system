@@ -105,5 +105,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle A — Successful Cancellation (`REQ-CAN-01`)
 - **RED:** `tests/bookings/cancel.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `ec92749`).
-- **GREEN:** Implemented `BookingsRepository.cancelBookingAtomic` (`BEGIN IMMEDIATE` transaction checking ownership, `CONFIRMED` status, `event_date > now` inside the lock, conditional booking update, and exact seat restoration), `BookingsController.cancel`, `POST /api/bookings/:id/cancel`, and `canCancel` on `GET /api/bookings/me`. `npm run test:api` passed (50/50).
+- **GREEN:** Implemented `BookingsRepository.cancelBookingAtomic` (`BEGIN IMMEDIATE` transaction checking ownership, `CONFIRMED` status, `event_date > now` inside the lock, conditional booking update, and exact seat restoration), `BookingsController.cancel`, `POST /api/bookings/:id/cancel`, and `canCancel` on `GET /api/bookings/me`. `npm run test:api` passed (50/50) (commit `f8729f3`).
+
+### Cycles B–E — Ownership, Status, Time Boundaries & Historical Integrity (`REQ-CAN-01`, `REQ-CAN-02`, `REQ-CAN-03`)
+- **RED:** `tests/bookings/cancel.integration.test.ts` — `npm run test:api` failed on error code mismatch (`FORBIDDEN` vs `BOOKING_CANCELLATION_FORBIDDEN`) (commit `6e6580b`).
+- **GREEN:** Returned `403 BOOKING_CANCELLATION_FORBIDDEN` for non-owners (including admins), verified `404`, `409 BOOKING_ALREADY_CANCELLED`, `eventDate > now` boundaries (1ms before, exact start, after start, rescheduled), and immutable historical prices. `npm run test:api` passed (52/52).
 
