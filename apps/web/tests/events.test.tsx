@@ -125,7 +125,8 @@ describe('Event Discovery — Slice C', () => {
     expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/search by event name/i), 'Nonexistent');
-    await user.selectOptions(screen.getByLabelText(/category/i), 'CONCERT');
+    await user.click(screen.getByRole('combobox', { name: /category/i }));
+    await user.click(screen.getByRole('option', { name: 'Concert' }));
 
     await waitFor(() => {
       const searchCalls = fetchMock.mock.calls.filter((c) =>

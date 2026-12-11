@@ -1,17 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { Filter, RotateCcw, Search } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
+import { DateRangePicker } from '../../components/ui/DateRangePicker';
 import { Input } from '../../components/ui/Input';
-import { Select } from '../../components/ui/Select';
+import { CustomSelect, type SelectOption } from '../../components/ui/Select';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EVENT_CATEGORIES, type EventCategory, type VenueEvent } from '../../lib/api/types';
 import { rupeesToPaise } from '../../lib/currency';
-import { toUtcIsoFromLocal } from '../../lib/datetime';
-import { getCategoryLabel } from './categoryVisuals';
+import { endOfLocalDayIso, startOfLocalDayIso } from '../../lib/datetime';
+import { MOTION_EASE, cardGridVariants } from '../../lib/motion';
 import { BookingDialog } from '../bookings/BookingDialog';
+import { getCategoryLabel } from './categoryVisuals';
 import { EventCard } from './EventCard';
 import {
   eventKeys,
@@ -22,6 +25,11 @@ import {
 } from './eventsApi';
 
 const categorySet = new Set<string>(EVENT_CATEGORIES);
+
+const CATEGORY_OPTIONS: ReadonlyArray<SelectOption> = [
+  { value: '', label: 'All categories' },
+  ...EVENT_CATEGORIES.map((cat) => ({ value: cat, label: getCategoryLabel(cat) })),
+];
 
 function parseCategoryParam(raw: string | null): EventCategory | '' {
   if (!raw) return '';
@@ -47,11 +55,11 @@ export function EventsPage() {
   );
   const [startDateInput, setStartDateInput] = useState(() => {
     const raw = searchParams.get('startDate');
-    return raw && toUtcIsoFromLocal(raw) ? raw : '';
+    return raw && startOfLocalDayIso(raw) ? raw : '';
   });
   const [endDateInput, setEndDateInput] = useState(() => {
     const raw = searchParams.get('endDate');
-    return raw && toUtcIsoFromLocal(raw) ? raw : '';
+    return raw && endOfLocalDayIso(raw) ? raw : '';
   });
   const [minPriceInput, setMinPriceInput] = useState(() =>
     parsePriceParam(searchParams.get('minPrice')),
@@ -75,8 +83,8 @@ export function EventsPage() {
 
   const minPricePaise = minPriceInput.trim() ? (rupeesToPaise(minPriceInput) ?? undefined) : undefined;
   const maxPricePaise = maxPriceInput.trim() ? (rupeesToPaise(maxPriceInput) ?? undefined) : undefined;
-  const startIso = startDateInput ? (toUtcIsoFromLocal(startDateInput) ?? undefined) : undefined;
-  const endIso = endDateInput ? (toUtcIsoFromLocal(endDateInput) ?? undefined) : undefined;
+  const startIso = startDateInput ? (startOfLocalDayIso(startDateInput) ?? undefined) : undefined;
+  const endIso = endDateInput ? (endOfLocalDayIso(endDateInput) ?? undefined) : undefined;
 
   const rangeError =
     startIso && endIso && startIso > endIso
@@ -164,11 +172,11 @@ export function EventsPage() {
 
       <section
         aria-label="Search and filter events"
-        className="rounded-xl border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-xs"
+        className="rounded-xl border border-border bg-surface p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-end gap-2">
-            <div className="flex-1">
+            <div className="relative flex-1">
               <Input
                 label="Search by event name"
                 type="search"
@@ -199,18 +207,12 @@ export function EventsPage() {
           </div>
 
           <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} sm:block`}>
-            <Select
+            <CustomSelect
               label="Category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as EventCategory | '')}
-            >
-              <option value="">All categories</option>
-              {EVENT_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {getCategoryLabel(cat)}
-                </option>
-              ))}
-            </Select>
+              onChange={(next) => setCategory(next as EventCategory | '')}
+              options={CATEGORY_OPTIONS}
+            />
           </div>
 
           <div
@@ -234,40 +236,51 @@ export function EventsPage() {
           </div>
         </div>
 
-        {(showAdvanced || (mobileFiltersOpen && showAdvanced)) && (
-          <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Input
-              label="From date"
-              type="datetime-local"
-              value={startDateInput}
-              onChange={(e) => setStartDateInput(e.target.value)}
-            />
-            <Input
-              label="To date"
-              type="datetime-local"
-              value={endDateInput}
-              onChange={(e) => setEndDateInput(e.target.value)}
-            />
-            <Input
-              label="Min price (INR)"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="0"
-              value={minPriceInput}
-              onChange={(e) => setMinPriceInput(e.target.value)}
-            />
-            <Input
-              label="Max price (INR)"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="5000"
-              value={maxPriceInput}
-              onChange={(e) => setMaxPriceInput(e.target.value)}
-            />
-          </div>
-        )}
+        <AnimatePresence>
+          {showAdvanced && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: MOTION_EASE }}
+              className="overflow-visible border-t border-border pt-4"
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <DateRangePicker
+                  label="Event dates"
+                  startDate={startDateInput}
+                  endDate={endDateInput}
+                  onApply={({ startDate, endDate }) => {
+                    setStartDateInput(startDate);
+                    setEndDateInput(endDate);
+                  }}
+                  onClear={() => {
+                    setStartDateInput('');
+                    setEndDateInput('');
+                  }}
+                />
+                <Input
+                  label="Min price (INR)"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={minPriceInput}
+                  onChange={(e) => setMinPriceInput(e.target.value)}
+                />
+                <Input
+                  label="Max price (INR)"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="5000"
+                  value={maxPriceInput}
+                  onChange={(e) => setMaxPriceInput(e.target.value)}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {rangeError && <Alert tone="error">{rangeError}</Alert>}
       </section>
@@ -276,8 +289,8 @@ export function EventsPage() {
         {!eventsQuery.isLoading && !eventsQuery.isError && !rangeError && (
           <div className="flex items-center justify-between text-sm text-muted">
             <p>
-              Showing <span className="font-medium text-ink">{events.length}</span> upcoming{' '}
-              {events.length === 1 ? 'event' : 'events'}
+              Showing <span className="font-medium text-ink tabular-nums">{events.length}</span>{' '}
+              upcoming {events.length === 1 ? 'event' : 'events'}
             </p>
           </div>
         )}
@@ -290,12 +303,15 @@ export function EventsPage() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="rounded-xl border border-border bg-surface overflow-hidden p-5 space-y-4"
+                className="rounded-xl border border-border bg-surface overflow-hidden"
               >
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-9 w-full" />
+                <Skeleton className="aspect-video w-full rounded-none" />
+                <div className="p-5 space-y-3">
+                  <Skeleton className="h-5 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
               </div>
             ))}
           </div>
@@ -339,7 +355,12 @@ export function EventsPage() {
         )}
 
         {!eventsQuery.isLoading && !eventsQuery.isError && events.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <motion.div
+            variants={cardGridVariants}
+            initial="initial"
+            animate="animate"
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
             {events.map((event) => (
               <EventCard
                 key={event.id}
@@ -347,7 +368,7 @@ export function EventsPage() {
                 onBook={(evt) => setSelectedEvent(evt)}
               />
             ))}
-          </div>
+          </motion.div>
         )}
       </section>
 

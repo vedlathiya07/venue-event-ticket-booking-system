@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { formatInr, paiseToRupeesInput, rupeesToPaise } from '../src/lib/currency';
-import { toLocalInputFromUtc, toUtcIsoFromLocal } from '../src/lib/datetime';
+import {
+  endOfLocalDayIso,
+  parseYmdToLocalDate,
+  startOfLocalDayIso,
+  toLocalInputFromUtc,
+  toUtcIsoFromLocal,
+  toYmdFromDate,
+} from '../src/lib/datetime';
 import { ApiError, apiRequest } from '../src/lib/api/client';
 
 describe('Currency utilities', () => {
@@ -29,6 +36,22 @@ describe('Datetime utilities', () => {
 
     const localBack = toLocalInputFromUtc(iso!);
     expect(localBack).toBe('2026-12-25T18:30');
+  });
+
+  it('converts calendar YYYY-MM-DD days into inclusive local-day UTC boundaries', () => {
+    const startIso = startOfLocalDayIso('2026-12-25');
+    const endIso = endOfLocalDayIso('2026-12-25');
+    expect(startIso).not.toBeNull();
+    expect(endIso).not.toBeNull();
+
+    const start = new Date(startIso!);
+    const end = new Date(endIso!);
+    expect(end.getTime() - start.getTime()).toBe(24 * 60 * 60 * 1000 - 1);
+
+    const parsed = parseYmdToLocalDate('2026-12-25');
+    expect(parsed).toBeInstanceOf(Date);
+    expect(toYmdFromDate(parsed!)).toBe('2026-12-25');
+    expect(parseYmdToLocalDate('2026-02-30')).toBeUndefined();
   });
 });
 
