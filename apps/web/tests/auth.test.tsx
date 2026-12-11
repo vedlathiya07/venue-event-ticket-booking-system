@@ -167,4 +167,53 @@ describe('Authentication & Route Guards — Slice B', () => {
       expect(queryClient.getQueryData(['bookings', 'me'])).toBeUndefined();
     });
   });
+
+  it('registers a new user, toggles mobile navigation menu, and renders 404 for unknown routes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'Auth required' } }, 401);
+        }
+        if (url.endsWith('/api/auth/register')) {
+          return jsonResponse(
+            {
+              user: {
+                id: 'u-2',
+                name: 'Neha',
+                email: 'neha@example.com',
+                role: 'USER',
+                createdAt: '2026-12-11T00:00:00.000Z',
+              },
+            },
+            201,
+          );
+        }
+        return jsonResponse({ events: [] });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderWithRouter(['/register']);
+
+    await user.type(await screen.findByLabelText(/full name/i), 'Neha');
+    await user.type(screen.getByLabelText(/email/i), 'neha@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'Password123!');
+    await user.type(screen.getByLabelText(/confirm password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByRole('heading', { name: /good things happen live/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /open navigation menu/i }));
+    expect(screen.getByRole('navigation', { name: /mobile/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /close navigation menu/i }));
+    expect(screen.queryByRole('navigation', { name: /mobile/i })).not.toBeInTheDocument();
+  });
+
+  it('renders NotFoundPage for unknown routes', () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: { code: 'UNAUTHORIZED' } }, 401)));
+    renderWithRouter(['/does-not-exist']);
+    expect(screen.getByRole('heading', { name: /page not found/i })).toBeInTheDocument();
+  });
 });

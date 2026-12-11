@@ -146,4 +146,45 @@ describe('Administrator Event Management — Slice F', () => {
       });
     });
   });
+
+  it('prepopulates edit event form, omits availableSeats on PUT, and surfaces duplicate code error', async () => {
+    let putBody: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) return jsonResponse({ user: adminUser });
+        if (url.endsWith('/api/events') && (!init?.method || init.method === 'GET')) {
+          return jsonResponse({ events: [sampleEvent] });
+        }
+        if (url.endsWith('/api/events/evt-1') && init?.method === 'PUT') {
+          putBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+          return jsonResponse(
+            {
+              error: {
+                code: 'EVENT_CODE_ALREADY_EXISTS',
+                message: 'An event with this event code already exists',
+              },
+            },
+            409,
+          );
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderAdmin(['/admin/events/evt-1/edit']);
+
+    expect(await screen.findByRole('heading', { name: /edit event/i })).toBeInTheDocument();
+    expect(screen.getByDisplayValue('CON-2026-INDIE')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('450.00')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/available seats/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(await screen.findByText(/an event with this event code already exists/i)).toBeInTheDocument();
+    expect(putBody).not.toBeNull();
+    expect(putBody?.availableSeats).toBeUndefined();
+  });
 });

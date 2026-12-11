@@ -146,4 +146,43 @@ describe('Booking Dialog & Confirmation — Slice D', () => {
       expect(screen.getByText(/not enough seats available/i)).toBeInTheDocument();
     });
   });
+
+  it('warns user to check My Bookings on ambiguous network failure and clamps typed ticket input', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({
+            user: {
+              id: 'u-1',
+              name: 'Aarav',
+              email: 'aarav@example.com',
+              role: 'USER',
+              createdAt: '2026-12-10T00:00:00.000Z',
+            },
+          });
+        }
+        if (url.endsWith('/api/events')) {
+          return jsonResponse({ events: [sampleEvent] });
+        }
+        if (url.endsWith('/api/events/evt-1/book') && init?.method === 'POST') {
+          throw new TypeError('Network interrupted');
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderBookingFlow();
+
+    await user.click(await screen.findByRole('button', { name: /^book$/i }));
+    const input = screen.getByLabelText(/number of tickets/i) as HTMLInputElement;
+    await user.clear(input);
+    await user.type(input, '99');
+    expect(input.value).toBe('5'); // Clamped to availableSeats = 5
+
+    await user.click(screen.getByRole('button', { name: /confirm reservation/i }));
+    expect(await screen.findByText(/please check my bookings before trying again/i)).toBeInTheDocument();
+  });
 });

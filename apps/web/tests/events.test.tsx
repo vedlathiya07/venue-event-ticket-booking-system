@@ -169,4 +169,56 @@ describe('Event Discovery — Slice C', () => {
     expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
     expect(screen.queryByText(/could not load events/i)).not.toBeInTheDocument();
   });
+
+  it('handles started events, inverted price range validation, and Retry recovery after failure', async () => {
+    let shouldFail = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({
+            user: {
+              id: 'u-1',
+              name: 'Aarav',
+              email: 'aarav@example.com',
+              role: 'USER',
+              createdAt: '2026-12-10T00:00:00.000Z',
+            },
+          });
+        }
+        if (shouldFail) {
+          return jsonResponse({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Server error' } }, 500);
+        }
+        return jsonResponse({
+          events: [
+            {
+              ...sampleEvents[0],
+              eventDate: '2020-01-01T10:00:00.000Z', // Started event
+            },
+          ],
+        });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderEvents();
+
+    expect(
+      await screen.findByText(/could not load events/i, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    shouldFail = false;
+    await user.click(screen.getByRole('button', { name: /retry/i }));
+
+    expect(await screen.findByRole('button', { name: /event started/i })).toBeDisabled();
+
+    // Expand Date & price filters and test inverted price range
+    await user.click(screen.getByRole('button', { name: /date & price/i }));
+    await user.type(screen.getByLabelText(/min price/i), '900');
+    await user.type(screen.getByLabelText(/max price/i), '200');
+    expect(await screen.findByText(/minimum price cannot exceed maximum price/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }));
+    expect(screen.queryByText(/minimum price cannot exceed maximum price/i)).not.toBeInTheDocument();
+  });
 });

@@ -155,4 +155,57 @@ describe('My Bookings & Cancellation — Slice E', () => {
     expect(await screen.findByText(/you have no bookings yet/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /explore events/i })).toBeInTheDocument();
   });
+
+  it('filters bookings by status tabs and surfaces cancellation conflict errors', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith('/api/auth/me')) {
+          return jsonResponse({
+            user: {
+              id: 'u-1',
+              name: 'Aarav',
+              email: 'aarav@example.com',
+              role: 'USER',
+              createdAt: '2026-12-10T00:00:00.000Z',
+            },
+          });
+        }
+        if (url.endsWith('/api/bookings/me')) {
+          return jsonResponse({ bookings: sampleBookings });
+        }
+        if (url.endsWith('/api/bookings/bkg-1/cancel') && init?.method === 'POST') {
+          return jsonResponse(
+            {
+              error: {
+                code: 'EVENT_ALREADY_STARTED',
+                message: 'Tickets can no longer be cancelled because the event has started.',
+              },
+            },
+            409,
+          );
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderMyBookings();
+
+    expect(await screen.findByText('VEN-UP123')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Cancelled' }));
+    expect(screen.queryByText('VEN-UP123')).not.toBeInTheDocument();
+    expect(screen.getByText('VEN-CAN99')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Upcoming' }));
+    expect(screen.getByText('VEN-UP123')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+    await user.click(screen.getByRole('button', { name: /confirm cancellation/i }));
+    expect(
+      await screen.findByText(/tickets can no longer be cancelled because the event has started/i),
+    ).toBeInTheDocument();
+  });
 });
