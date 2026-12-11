@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { systemClock, type Clock } from './shared/clock.js';
 import { loadEnv, type EnvConfig } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createBookingsRouter } from './modules/bookings/bookings.routes.js';
 import { createEventsRouter } from './modules/events/events.routes.js';
 
 export interface AppDependencies {
@@ -44,6 +45,7 @@ export function createApp({
 
   app.use('/api/auth', createAuthRouter({ db, env, clock, authRateLimitMax }));
   app.use('/api/events', createEventsRouter({ db, env, clock }));
+  app.use('/api', createBookingsRouter({ db, env, clock }));
 
   app.use(errorHandler);
   return app;

@@ -79,5 +79,13 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle I — Atomic Seat Additions (`REQ-EVT-07`)
 - **RED:** `tests/events/manage.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 403` on `POST /api/events/:id/add-seats` (commit `a3bbcde`).
-- **GREEN:** Implemented `addSeatsSchema`, `EventsRepository.addSeats` (`BEGIN IMMEDIATE` with `EVENT_ALREADY_STARTED` and safe-integer overflow guards), and `POST /api/events/:id/add-seats`. `npm run test:api` passed (35/35).
+- **GREEN:** Implemented `addSeatsSchema`, `EventsRepository.addSeats` (`BEGIN IMMEDIATE` with `EVENT_ALREADY_STARTED` and safe-integer overflow guards), and `POST /api/events/:id/add-seats`. `npm run test:api` passed (35/35) (commit `2ec934a`).
+
+---
+
+## Milestone 4 — Ticket Booking & Concurrency
+
+### Cycle A — Successful Ticket Reservation (`REQ-BKG-01`)
+- **RED:** `tests/bookings/book.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `5b0fce7`).
+- **GREEN:** Implemented `bookings` module (`bookings.schema.ts`, `bookings.repository.ts` using `BEGIN IMMEDIATE` + conditional `UPDATE`, `bookings.service.ts`, `bookings.controller.ts`, `bookings.routes.ts`) and wired in `app.ts`. `npm run test:api` passed (36/36).
 
