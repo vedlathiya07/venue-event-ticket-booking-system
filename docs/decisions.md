@@ -61,6 +61,11 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 - **Concurrency Verification:** `tests/bookings/concurrency.integration.test.ts` spawns Node `worker_threads` synchronized with a `SharedArrayBuffer` + `Atomics` barrier where each worker opens an independent `better-sqlite3` connection to the same file-backed SQLite database.
 - **Trade-off:** Serializing writers with `BEGIN IMMEDIATE` + `busy_timeout = 5000` guarantees zero overselling and full rollback on failure without application-level locks.
 
+### 10. Atomic Cancellation & Capacity-Preserving Seat Additions
+- **Decision:** `BookingsRepository.cancelBookingAtomic` runs inside `db.transaction(...).immediate()`, reading the booking and event, verifying ownership (`booking.user_id === userId`, returning `403 BOOKING_CANCELLATION_FORBIDDEN` even for admins), checking `status === 'CONFIRMED'` (`409 BOOKING_ALREADY_CANCELLED`), evaluating `event.event_date > nowIso` (`409 EVENT_ALREADY_STARTED`), conditionally updating `WHERE id = ? AND user_id = ? AND status = 'CONFIRMED'` (`changes === 1`), and restoring `available_seats = available_seats + ?`.
+- **Capacity Invariant:** `EventsRepository.addSeats` checks `Number.isSafeInteger(available_seats + seats + confirmedBookedTickets)` so an admin cannot push inventory to a level where a subsequent cancellation would overflow `MAX_SAFE_INTEGER`.
+- **Trade-off:** Rescheduling an event's `eventDate` immediately updates cancellation eligibility to match the current persisted `eventDate > now` rule.
+
 ### 8. Server State via TanStack Query
 - **Decision:** Use TanStack Query for all API fetching, caching, request cancellation (`AbortSignal`), and mutation invalidation; use local React state / React Hook Form for UI-only state.
 - **Trade-off:** Avoids Redux boilerplate and stale client caches after bookings/cancellations.

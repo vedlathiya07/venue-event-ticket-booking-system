@@ -162,7 +162,7 @@ Books `tickets` seats for an upcoming, non-deleted event inside an atomic `BEGIN
 
 ### `GET /api/bookings/me` (Authenticated)
 
-Returns the authenticated user's booking history ordered newest first (`bookedAt DESC, id DESC`), joined with event details. Historical bookings remain visible even if the event is past or soft-deleted.
+Returns the authenticated user's booking history ordered newest first (`bookedAt DESC, id DESC`), joined with event details. Historical bookings remain visible even if the event is past or soft-deleted. `canCancel` is computed server-side (`status === 'CONFIRMED' && eventDate > now && !event.deleted`).
 
 **Response (`200 OK`):**
 ```json
@@ -178,6 +178,7 @@ Returns the authenticated user's booking history ordered newest first (`bookedAt
       "status": "CONFIRMED",
       "bookedAt": "2026-12-15T12:00:00.000Z",
       "cancelledAt": null,
+      "canCancel": true,
       "event": {
         "id": "uuid",
         "eventCode": "CON-2026-INDIE",
@@ -191,3 +192,44 @@ Returns the authenticated user's booking history ordered newest first (`bookedAt
   ]
 }
 ```
+
+### `POST /api/bookings/:id/cancel` (Booking Owner only)
+
+Cancels a `CONFIRMED` booking before the event starts inside an atomic `BEGIN IMMEDIATE` transaction, marking the booking `CANCELLED`, recording `cancelledAt`, and restoring `tickets` to the event's `availableSeats`. Original booking prices and quantities are preserved.
+
+**Response (`200 OK`):**
+```json
+{
+  "booking": {
+    "id": "uuid",
+    "bookingReference": "VEN-A1B2C3",
+    "userId": "uuid",
+    "eventId": "uuid",
+    "tickets": 2,
+    "ticketPriceAtBooking": 45000,
+    "totalPrice": 90000,
+    "status": "CANCELLED",
+    "bookedAt": "2026-12-15T12:00:00.000Z",
+    "cancelledAt": "2026-12-16T09:30:00.000Z"
+  },
+  "availableSeats": 120
+}
+```
+
+**Error Responses:**
+- `401 UNAUTHORIZED`
+- `403 BOOKING_CANCELLATION_FORBIDDEN`: Authenticated user does not own this booking
+- `404 BOOKING_NOT_FOUND`: Booking does not exist
+- `409 BOOKING_ALREADY_CANCELLED`: Booking is already `CANCELLED`
+- `409 EVENT_ALREADY_STARTED`: `eventDate <= now` at transaction decision point
+- `400 INVENTORY_OUT_OF_RANGE`: Restoring seats would exceed safe integer bounds
+- `503 DATABASE_BUSY`: Temporary SQLite lock contention
+
+---
+
+## Frontend Integration Reference
+
+- **Auth Transport:** SPA sends `credentials: 'include'` so `HttpOnly; SameSite=Lax` cookie (`venue_token`) is attached automatically; `Origin` must match `CORS_ORIGIN` (`http://localhost:5173` in dev) for state-changing requests. Do not store tokens in `localStorage`.
+- **Headers:** `Content-Type: application/json` for JSON request bodies.
+- **Money:** All prices are integer INR paise (`ticketPrice / 100` formatted via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`).
+- **Timestamps:** ISO-8601 UTC strings (`Z`). Format in user's local timezone on display.
