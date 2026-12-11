@@ -241,3 +241,93 @@ describe('POST /api/events — Cycle C: Input validation & normalization', () =>
     });
   });
 });
+
+describe('POST /api/events — Cycle D: Unique event codes', () => {
+  let testDb: TempTestDb;
+
+  beforeEach(() => {
+    testDb = createTempTestDb('venue-evt-uniq-');
+  });
+
+  afterEach(() => {
+    testDb.cleanup();
+  });
+
+  it('rejects duplicate event codes (including case/whitespace variants) with 409', async () => {
+    const env = loadEnv();
+    const app = createApp({ db: testDb.db, env });
+    const { token: adminToken } = await seedUserAndToken(testDb.db, env, { role: 'ADMIN' });
+
+    const first = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'CON-2026-DUP',
+        name: 'First Event',
+        venue: 'Venue A',
+        category: 'CONCERT',
+        eventDate: '2026-12-25T18:00:00.000Z',
+        ticketPrice: 20000,
+        availableSeats: 50,
+      });
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: '  con-2026-dup ',
+        name: 'Second Event',
+        venue: 'Venue B',
+        category: 'CONCERT',
+        eventDate: '2026-12-26T18:00:00.000Z',
+        ticketPrice: 30000,
+        availableSeats: 60,
+      });
+    expect(second.status).toBe(409);
+    expect(second.body.error.code).toBe('EVENT_CODE_ALREADY_EXISTS');
+
+    const distinct = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'CON-2026-OTHER',
+        name: 'Third Event',
+        venue: 'Venue C',
+        category: 'CONCERT',
+        eventDate: '2026-12-27T18:00:00.000Z',
+        ticketPrice: 30000,
+        availableSeats: 60,
+      });
+    expect(distinct.status).toBe(201);
+  });
+
+  it('prevents duplicate event codes across concurrent connections', async () => {
+    const env = loadEnv();
+    const db2 = testDb.reopen();
+    try {
+      const app1 = createApp({ db: testDb.db, env });
+      const app2 = createApp({ db: db2, env });
+      const { token: adminToken } = await seedUserAndToken(testDb.db, env, { role: 'ADMIN' });
+
+      const payload = {
+        eventCode: 'RACE-2026-EVT',
+        name: 'Concurrent Event',
+        venue: 'Hall X',
+        category: 'CONFERENCE',
+        eventDate: '2026-12-28T10:00:00.000Z',
+        ticketPrice: 50000,
+        availableSeats: 100,
+      };
+
+      const [r1, r2] = await Promise.all([
+        request(app1).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send(payload),
+        request(app2).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send(payload),
+      ]);
+
+      expect([r1.status, r2.status].sort()).toEqual([201, 409]);
+    } finally {
+      db2.close();
+    }
+  });
+});
