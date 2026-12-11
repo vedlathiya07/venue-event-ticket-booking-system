@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { conflict, isSqliteUniqueConstraintError } from '../../shared/errors.js';
 import type { EventCategory, EventRecord } from './events.types.js';
 
 export interface EventRow {
@@ -47,26 +48,33 @@ export class EventsRepository {
     availableSeats: number;
     now: string;
   }): EventRecord {
-    this.db
-      .prepare(
-        `INSERT INTO events (
-          id, event_code, name, venue, category, description,
-          event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
-      )
-      .run(
-        input.id,
-        input.eventCode,
-        input.name,
-        input.venue,
-        input.category,
-        input.description,
-        input.eventDate,
-        input.ticketPrice,
-        input.availableSeats,
-        input.now,
-        input.now,
-      );
+    try {
+      this.db
+        .prepare(
+          `INSERT INTO events (
+            id, event_code, name, venue, category, description,
+            event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+        )
+        .run(
+          input.id,
+          input.eventCode,
+          input.name,
+          input.venue,
+          input.category,
+          input.description,
+          input.eventDate,
+          input.ticketPrice,
+          input.availableSeats,
+          input.now,
+          input.now,
+        );
+    } catch (err) {
+      if (isSqliteUniqueConstraintError(err)) {
+        throw conflict('EVENT_CODE_ALREADY_EXISTS', 'An event with this event code already exists');
+      }
+      throw err;
+    }
 
     return {
       id: input.id,

@@ -55,5 +55,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycles B–C — Event Authorization, Input Validation & Normalization (`REQ-AUTH-04`, `REQ-AUTH-05`, `REQ-EVT-01`)
 - **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `500` on invalid payloads and unnormalized `eventCode`/`category`/`eventDate` (commit `7c12b67`).
-- **GREEN:** Added `createEventSchema` with Zod validation, safe integer bounds, canonical uppercase `eventCode`/`category`, and UTC ISO normalization. `npm run test:api` passed (25/25).
+- **GREEN:** Added `createEventSchema` with Zod validation, safe integer bounds, canonical uppercase `eventCode`/`category`, and UTC ISO normalization. `npm run test:api` passed (25/25) (commit `9dc9306`).
+
+### Cycle D — Unique Event Codes (`REQ-EVT-02`)
+- **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `500` on duplicate/concurrent event codes (commit `c96909a`).
+- **GREEN:** Mapped `SQLITE_CONSTRAINT_UNIQUE` in `EventsRepository.createEvent` to `409 EVENT_CODE_ALREADY_EXISTS` via shared `isSqliteUniqueConstraintError`. `npm run test:api` passed (27/27).
 
