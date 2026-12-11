@@ -390,4 +390,54 @@ describe('POST /api/events/:id/add-seats — Cycle I: Atomic seat additions', ()
     expect(startedRes.status).toBe(409);
     expect(startedRes.body.error.code).toBe('EVENT_ALREADY_STARTED');
   });
+
+  it('prevents add-seats from creating an un-cancellable safe-integer overflow state', async () => {
+    const env = loadEnv();
+    const fixedNow = () => new Date('2026-12-15T12:00:00.000Z');
+    const app = createApp({ db: testDb.db, env, clock: fixedNow });
+    const { token: adminToken } = await seedUserAndToken(testDb.db, env, { role: 'ADMIN' });
+    const { token: userToken } = await seedUserAndToken(testDb.db, env, { role: 'USER' });
+
+    const evt = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: 'SEAT-CAP-01',
+        name: 'Capacity Guard Event',
+        venue: 'Hall',
+        category: 'CONCERT',
+        eventDate: '2026-12-25T18:00:00.000Z',
+        ticketPrice: 1000,
+        availableSeats: Number.MAX_SAFE_INTEGER - 10,
+      });
+    const eventId = evt.body.event.id as string;
+
+    const bookRes = await request(app)
+      .post(`/api/events/${eventId}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 5 });
+    expect(bookRes.status).toBe(201);
+
+    // Adding 12 seats would make available(MAX-3) + confirmed(5) > MAX_SAFE_INTEGER
+    const overflowRes = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 12 });
+    expect(overflowRes.status).toBe(400);
+    expect(overflowRes.body.error.code).toBe('INVENTORY_OUT_OF_RANGE');
+
+    // Adding 10 seats fits within MAX_SAFE_INTEGER total capacity
+    const safeRes = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 10 });
+    expect(safeRes.status).toBe(200);
+
+    // Subsequent cancellation restores all 5 seats safely
+    const cancelRes = await request(app)
+      .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body.availableSeats).toBe(Number.MAX_SAFE_INTEGER);
+  });
 });
