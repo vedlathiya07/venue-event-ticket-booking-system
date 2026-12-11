@@ -9,4 +9,36 @@
   --color-muted: #646D66;
   --color-accent: #DCE9DF;
   --color-border: #E0E4DF;
+  --color-success-bg: #EAF5EE;
+  --color-success-ink: #165B33;
+  --color-warning-bg: #FEF5E6;
+  --color-warning-ink: #8A5300;
+  --color-danger-bg: #FDECEC;
+  --color-danger-ink: #991B1B;
+  --font-sans: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

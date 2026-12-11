@@ -119,5 +119,13 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **GREEN:** Updated `EventsRepository.addSeats` to check `available_seats + seats + confirmedSeats` within `BEGIN IMMEDIATE`, returning `400 INVENTORY_OUT_OF_RANGE`.
 
 ### Cycle J — `GET /api/bookings/me` `canCancel` Flag (`REQ-CAN-03`)
-- **VERIFICATION:** `tests/bookings/my-bookings.integration.test.ts` verified `canCancel: false` for cancelled and past bookings (`npm run test:api`, 58/58 passed).
+- **VERIFICATION:** `tests/bookings/my-bookings.integration.test.ts` verified `canCancel: false` for cancelled and past bookings (`npm run test:api`, 58/58 passed) (commit `1c5a8cd`).
+
+---
+
+## Milestone 6 — Frontend Implementation
+
+### Slice A — Design System, Utilities, API Client & Dialog (`REQ-FE-06`)
+- **RED:** `apps/web/tests/lib.test.ts` & `apps/web/tests/ui.test.tsx` — `npm run test:web` failed due to missing modules (commit `ab34d69`).
+- **GREEN:** Implemented design tokens in `styles/index.css`, `currency.ts`, `datetime.ts`, `api/client.ts`, `queryClient.ts`, and accessible `ui/` primitives (`Button`, `Input`, `Select`, `Badge`, `Alert`, `Dialog`, `Skeleton`). `npm run test:web` passed (7/7).
 
