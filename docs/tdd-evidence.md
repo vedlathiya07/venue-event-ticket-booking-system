@@ -36,5 +36,8 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle H — Administrator Authorization & Privilege Escalation (`REQ-AUTH-05`, `REQ-AUTH-02`)
 - **RED:** `tests/auth/rbac.integration.test.ts` — `npm run test:api` failed with missing `requireRole.js` (commit `0fcf996`).
-- **GREEN:** Implemented `requireRole` middleware checking DB-resolved `req.user.role`. `npm run test:api` passed (19/19).
+- **GREEN:** Implemented `requireRole` middleware checking DB-resolved `req.user.role`. `npm run test:api` passed (19/19) (commit `f941bc7`).
+
+### Cycle I — Session Restoration & Logout (`REQ-AUTH-06`)
+- **VERIFICATION:** `tests/auth/session.integration.test.ts` — verified cookie-jar session restoration via `GET /api/auth/me` and cookie clearing via `POST /api/auth/logout` (`npm run test:api`, 20/20 passed).
 
