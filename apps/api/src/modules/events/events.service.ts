@@ -1,0 +1,38 @@
+import crypto from 'node:crypto';
+import type { Clock } from '../../shared/clock.js';
+import { EventsRepository } from './events.repository.js';
+import type { EventCategory, EventRecord } from './events.types.js';
+
+export interface CreateEventInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  description?: string | null;
+  eventDate: string;
+  ticketPrice: number;
+  availableSeats: number;
+}
+
+export class EventsService {
+  constructor(
+    private readonly repo: EventsRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  createEvent(input: CreateEventInput): EventRecord {
+    const now = this.clock().toISOString();
+    return this.repo.createEvent({
+      id: crypto.randomUUID(),
+      eventCode: input.eventCode,
+      name: input.name,
+      venue: input.venue,
+      category: input.category,
+      description: input.description ?? null,
+      eventDate: input.eventDate,
+      ticketPrice: input.ticketPrice,
+      availableSeats: input.availableSeats,
+      now,
+    });
+  }
+}

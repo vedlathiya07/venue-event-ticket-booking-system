@@ -39,5 +39,17 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 - **GREEN:** Implemented `requireRole` middleware checking DB-resolved `req.user.role`. `npm run test:api` passed (19/19) (commit `f941bc7`).
 
 ### Cycle I — Session Restoration & Logout (`REQ-AUTH-06`)
-- **VERIFICATION:** `tests/auth/session.integration.test.ts` — verified cookie-jar session restoration via `GET /api/auth/me` and cookie clearing via `POST /api/auth/logout` (`npm run test:api`, 20/20 passed).
+- **VERIFICATION:** `tests/auth/session.integration.test.ts` — verified cookie-jar session restoration via `GET /api/auth/me` and cookie clearing via `POST /api/auth/logout` (`npm run test:api`, 20/20 passed) (commit `e53cf03`).
+
+### Auth Hardening — Bcrypt 72-Byte Limit
+- **RED:** `tests/auth/register.integration.test.ts` — `npm run test:api` failed with `expected 201 to be 400` for >72 UTF-8 byte passwords (commit `0e6ebce`).
+- **GREEN:** Added UTF-8 byte length check (`<= 72`) in `registerSchema`, pinned `HS256` in `auth.tokens.ts`, returned `token` for Bearer clients. `npm run test:api` passed (21/21) (commit `41657c0`).
+
+---
+
+## Milestone 3 — Event Management & Search
+
+### Cycle A — Administrator Event Creation (`REQ-EVT-01`)
+- **RED:** `tests/events/create.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 201` (commit `8e8b2d4`).
+- **GREEN:** Implemented `EventsRepository`, `EventsService`, `EventsController`, `events.routes.ts`, and wired `/api/events` in `app.ts`. `npm run test:api` passed (22/22).
 
