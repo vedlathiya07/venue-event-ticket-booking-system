@@ -17,6 +17,7 @@ export function signAuthToken(
   env: EnvConfig,
 ): string {
   return jwt.sign(payload, env.JWT_SECRET, {
+    algorithm: 'HS256',
     expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
   });
 }
@@ -41,7 +42,7 @@ export function clearAuthCookie(res: Response, env: EnvConfig): void {
 }
 
 export function verifyAuthToken(token: string, env: EnvConfig): AuthTokenPayload {
-  const decoded = jwt.verify(token, env.JWT_SECRET);
+  const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
   if (typeof decoded === 'string' || !decoded.sub || !decoded.role) {
     throw new Error('Invalid token payload');
   }

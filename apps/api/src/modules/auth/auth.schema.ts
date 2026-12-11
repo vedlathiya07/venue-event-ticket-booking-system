@@ -18,7 +18,11 @@ export const registerSchema = z.object({
       invalid_type_error: 'Password must be a string',
     })
     .min(8, 'Password must be at least 8 characters')
-    .max(128, 'Password must be at most 128 characters'),
+    .max(72, 'Password must be at most 72 characters')
+    .refine(
+      (val) => Buffer.byteLength(val, 'utf8') <= 72,
+      'Password must be at most 72 UTF-8 bytes',
+    ),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

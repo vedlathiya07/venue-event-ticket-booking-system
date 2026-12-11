@@ -16,7 +16,7 @@ export class AuthController {
       const input = parseWithSchema(registerSchema, req.body);
       const result = await this.service.register(input);
       setAuthCookie(res, result.token, this.env);
-      res.status(201).json({ user: result.user });
+      res.status(201).json({ user: result.user, token: result.token });
     } catch (err) {
       next(err);
     }
@@ -27,7 +27,7 @@ export class AuthController {
       const input = parseWithSchema(loginSchema, req.body);
       const result = await this.service.login(input);
       setAuthCookie(res, result.token, this.env);
-      res.status(200).json({ user: result.user });
+      res.status(200).json({ user: result.user, token: result.token });
     } catch (err) {
       next(err);
     }
