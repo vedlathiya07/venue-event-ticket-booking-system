@@ -220,7 +220,9 @@ describe('Authentication & Route Guards — Slice B', () => {
     await user.click(screen.getByRole('button', { name: /open navigation menu/i }));
     expect(screen.getByRole('navigation', { name: /mobile/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /close navigation menu/i }));
-    expect(screen.queryByRole('navigation', { name: /mobile/i })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: /mobile/i })).not.toBeInTheDocument();
+    });
   });
 
   it('renders NotFoundPage for unknown routes', () => {

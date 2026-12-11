@@ -1,48 +1,68 @@
-import { Ticket } from 'lucide-react';
+import { motion } from 'motion/react';
+import { pageVariants, transitionBase } from '../../lib/motion';
+import { VenueLogo } from '../../components/ui/VenueLogo';
 
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-2">
-      <div className="hidden lg:flex flex-col justify-between bg-primary p-12 text-white">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/15">
-            <Ticket className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-xl font-semibold tracking-tight">Venue</span>
-        </div>
+      <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-primary p-12 text-white">
+        <img
+          src="/images/auth-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#122D25]/95 via-[#1B4539]/75 to-[#122D25]/70"
+        />
 
-        <div className="max-w-md space-y-4">
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={transitionBase}
+          className="relative z-10"
+        >
+          <VenueLogo variant="full" tone="dark" size="lg" />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...transitionBase, delay: 0.06 }}
+          className="relative z-10 max-w-md space-y-4"
+        >
           <h2
             className="text-4xl leading-tight font-medium tracking-tight"
             style={{ fontFamily: 'var(--font-serif)' }}
           >
             Find your next experience.
           </h2>
-          <p className="text-base text-white/80 leading-relaxed">
+          <p className="text-base text-white/90 leading-relaxed">
             Discover live concerts, practitioner conferences, theatre performances, and workshops —
             and reserve your seats with transparent availability.
           </p>
-        </div>
+        </motion.div>
 
-        <p className="text-xs text-white/80">Venue Ticket Reservation Platform</p>
+        <p className="relative z-10 text-xs text-white/85">Venue Ticket Reservation Platform</p>
       </div>
 
       <main className="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-6">
-        <div className="w-full max-w-md space-y-6">
-          <div className="flex lg:hidden items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-              <Ticket className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-lg font-semibold leading-tight text-ink">Venue</p>
-              <p className="text-xs text-muted">Find your next experience.</p>
-            </div>
+        <motion.div
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          className="w-full max-w-md space-y-6"
+        >
+          <div className="flex lg:hidden items-center justify-between">
+            <VenueLogo variant="full" tone="light" size="md" />
+            <p className="text-xs font-medium text-muted">Find your next experience.</p>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-6 sm:p-8 shadow-xs">
+          <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-[var(--shadow-card)]">
             {children}
           </div>
-        </div>
+        </motion.div>
       </main>
     </div>
   );
