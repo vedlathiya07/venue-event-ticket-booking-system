@@ -20,5 +20,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Cycle D — Password Security (`REQ-AUTH-01`, `REQ-AUTH-03`)
 - **RED:** `tests/auth/password.unit.test.ts` — `npm run test:api` failed with missing `auth.password.js` module (commit `58b7649`).
-- **GREEN:** Extracted `hashPassword` / `verifyPassword` using `bcryptjs` (cost 10) and wired into `AuthService`. `npm run test:api` passed (9/9).
+- **GREEN:** Extracted `hashPassword` / `verifyPassword` using `bcryptjs` (cost 10) and wired into `AuthService`. `npm run test:api` passed (9/9) (commit `5317193`).
+
+### Cycle E — Successful Login (`REQ-AUTH-03`)
+- **RED:** `tests/auth/login.integration.test.ts` — `npm run test:api` failed with `expected 404 to be 200` (commit `8608f63`).
+- **GREEN:** Added `loginSchema`, `AuthService.login` (with dummy bcrypt comparison to reduce timing differences), `AuthController.login`, and `POST /api/auth/login`. `npm run test:api` passed (10/10).
 

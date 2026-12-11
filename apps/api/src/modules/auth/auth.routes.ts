@@ -17,6 +17,7 @@ export function createAuthRouter(deps: {
   const controller = new AuthController(service, deps.env);
 
   router.post('/register', controller.register);
+  router.post('/login', controller.login);
 
   return router;
 }
