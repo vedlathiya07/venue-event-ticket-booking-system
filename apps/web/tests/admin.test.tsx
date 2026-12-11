@@ -96,8 +96,9 @@ describe('Administrator Event Management — Slice F', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    // Delete dialog -> 409 EVENT_HAS_ACTIVE_BOOKINGS
-    await user.click(screen.getAllByRole('button', { name: /^delete$/i })[0]!);
+    // Delete dialog -> 409 EVENT_HAS_ACTIVE_BOOKINGS via desktop action menu
+    await user.click(screen.getByRole('button', { name: /more actions for greenhouse sessions/i }));
+    await user.click(screen.getByRole('menuitem', { name: /delete event/i }));
     expect(await screen.findByRole('dialog', { name: /delete event/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /confirm delete/i }));
 
@@ -128,7 +129,10 @@ describe('Administrator Event Management — Slice F', () => {
     await user.type(screen.getByLabelText(/event code/i), 'CON-2026-NEW');
     await user.type(screen.getByLabelText(/event name/i), 'New Concert');
     await user.type(screen.getByLabelText(/venue/i), 'Main Hall');
-    await user.type(screen.getByLabelText(/date & time/i), '2027-02-01T18:30');
+    await user.click(screen.getByRole('button', { name: /date & time/i }));
+    await user.click(screen.getByRole('button', { name: /next month/i }));
+    const dayButtons = screen.getAllByRole('button', { name: /15/i });
+    await user.click(dayButtons[0]!);
     await user.clear(screen.getByLabelText(/ticket price/i));
     await user.type(screen.getByLabelText(/ticket price/i), '500.50');
     await user.clear(screen.getByLabelText(/available seats/i));

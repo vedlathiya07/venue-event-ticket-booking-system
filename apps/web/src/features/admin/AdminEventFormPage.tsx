@@ -1,22 +1,30 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
+import { DateTimePicker } from '../../components/ui/DateTimePicker';
 import { Input } from '../../components/ui/Input';
-import { Select } from '../../components/ui/Select';
+import { CustomSelect, type SelectOption } from '../../components/ui/Select';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { ApiError } from '../../lib/api/client';
 import { EVENT_CATEGORIES, type EventCategory, type VenueEvent } from '../../lib/api/types';
 import { paiseToRupeesInput, rupeesToPaise } from '../../lib/currency';
 import { toLocalInputFromUtc, toUtcIsoFromLocal } from '../../lib/datetime';
-import { getCategoryLabel } from '../events/categoryVisuals';
+import { pageVariants } from '../../lib/motion';
+import { getCategoryImage, getCategoryLabel } from '../events/categoryVisuals';
 import { eventKeys, fetchUpcomingEvents } from '../events/eventsApi';
 import { createAdminEvent, updateAdminEvent } from './adminApi';
+
+const CATEGORY_OPTIONS: ReadonlyArray<SelectOption> = EVENT_CATEGORIES.map((cat) => ({
+  value: cat,
+  label: getCategoryLabel(cat),
+}));
 
 const eventFormSchema = z.object({
   eventCode: z.string().trim().min(1, 'Event code is required').max(64),
@@ -64,9 +72,11 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
       : undefined;
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
@@ -114,6 +124,7 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
   });
 
   const activeMutation = mode === 'create' ? createMutation : updateMutation;
+  const selectedCategory = watch('category');
 
   const onSubmit = (values: EventFormValues) => {
     const ticketPrice = rupeesToPaise(values.ticketPriceInr);
@@ -174,7 +185,12 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
         : null;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      className="mx-auto max-w-2xl space-y-6"
+    >
       <div className="space-y-2">
         <Link
           to="/admin/events"
@@ -191,7 +207,7 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
         </h1>
       </div>
 
-      <div className="rounded-xl border border-border bg-surface p-6 shadow-xs space-y-5">
+      <div className="rounded-xl border border-border bg-surface p-6 shadow-[var(--shadow-card)] space-y-5">
         {serverError && <Alert tone="error">{serverError}</Alert>}
 
         {mode === 'edit' && (
@@ -201,81 +217,118 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+          <section className="space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted border-b border-border pb-2">
+              Event information
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Event code"
+                placeholder="CON-2026-INDIE"
+                error={errors.eventCode?.message}
+                {...register('eventCode')}
+              />
+              <Controller
+                control={control}
+                name="category"
+                render={({ field }) => (
+                  <CustomSelect
+                    label="Category"
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={CATEGORY_OPTIONS}
+                    error={errors.category?.message}
+                  />
+                )}
+              />
+            </div>
+
+            <div className="flex items-center gap-3 rounded-lg border border-border bg-canvas p-3">
+              <img
+                src={getCategoryImage(selectedCategory)}
+                alt={`${getCategoryLabel(selectedCategory)} cover preview`}
+                width={72}
+                height={44}
+                className="h-11 w-18 rounded-md object-cover border border-border"
+              />
+              <div className="text-xs text-muted">
+                <p className="font-medium text-ink">Category cover photography</p>
+                <p>Automatically matched to {getCategoryLabel(selectedCategory)}.</p>
+              </div>
+            </div>
+
             <Input
-              label="Event code"
-              placeholder="CON-2026-INDIE"
-              error={errors.eventCode?.message}
-              {...register('eventCode')}
+              label="Event name"
+              placeholder="Greenhouse Sessions"
+              error={errors.name?.message}
+              {...register('name')}
             />
-            <Select
-              label="Category"
-              error={errors.category?.message}
-              {...register('category')}
-            >
-              {EVENT_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {getCategoryLabel(cat)}
-                </option>
-              ))}
-            </Select>
-          </div>
 
-          <Input
-            label="Event name"
-            placeholder="Greenhouse Sessions"
-            error={errors.name?.message}
-            {...register('name')}
-          />
+            <div className="space-y-1.5">
+              <label htmlFor="event-description" className="block text-sm font-medium text-ink">
+                Description (optional)
+              </label>
+              <textarea
+                id="event-description"
+                rows={3}
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary"
+                placeholder="Brief overview for attendees..."
+                {...register('description')}
+              />
+            </div>
+          </section>
 
-          <Input
-            label="Venue"
-            placeholder="Botanical Amphitheatre, Bengaluru"
-            error={errors.venue?.message}
-            {...register('venue')}
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <section className="space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted border-b border-border pb-2">
+              Venue &amp; Schedule
+            </h2>
             <Input
-              label="Date & time"
-              type="datetime-local"
-              error={errors.eventDateLocal?.message}
-              {...register('eventDateLocal')}
+              label="Venue"
+              placeholder="Botanical Amphitheatre, Bengaluru"
+              error={errors.venue?.message}
+              {...register('venue')}
             />
-            <Input
-              label="Ticket price (INR)"
-              type="text"
-              inputMode="decimal"
-              placeholder="450.00"
-              error={errors.ticketPriceInr?.message}
-              {...register('ticketPriceInr')}
+            <Controller
+              control={control}
+              name="eventDateLocal"
+              render={({ field }) => (
+                <DateTimePicker
+                  label="Date & time"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.eventDateLocal?.message}
+                />
+              )}
             />
-          </div>
+          </section>
 
-          {mode === 'create' && (
-            <Input
-              label="Available seats"
-              type="number"
-              min={0}
-              step={1}
-              error={errors.availableSeats?.message}
-              {...register('availableSeats')}
-            />
-          )}
+          <section className="space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted border-b border-border pb-2">
+              Pricing &amp; Inventory
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Ticket price (INR)"
+                type="text"
+                inputMode="decimal"
+                placeholder="450.00"
+                error={errors.ticketPriceInr?.message}
+                {...register('ticketPriceInr')}
+              />
 
-          <div className="space-y-1.5">
-            <label htmlFor="event-description" className="block text-sm font-medium text-ink">
-              Description (optional)
-            </label>
-            <textarea
-              id="event-description"
-              rows={3}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-primary"
-              placeholder="Brief overview for attendees..."
-              {...register('description')}
-            />
-          </div>
+              {mode === 'create' && (
+                <Input
+                  label="Available seats"
+                  type="number"
+                  min={0}
+                  step={1}
+                  error={errors.availableSeats?.message}
+                  {...register('availableSeats')}
+                />
+              )}
+            </div>
+          </section>
 
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <Link
@@ -290,6 +343,6 @@ export function AdminEventFormPage({ mode }: { mode: 'create' | 'edit' }) {
           </div>
         </form>
       </div>
-    </div>
+    </motion.div>
   );
 }

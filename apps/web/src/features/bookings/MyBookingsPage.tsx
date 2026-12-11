@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
@@ -9,6 +10,8 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import type { UserBookingView } from '../../lib/api/types';
 import { formatInr } from '../../lib/currency';
 import { formatEventDateTime } from '../../lib/datetime';
+import { MOTION_EASE, pageVariants } from '../../lib/motion';
+import { getCategoryImage, getCategoryLabel } from '../events/categoryVisuals';
 import { bookingKeys, fetchMyBookings } from './bookingsApi';
 import { CancelBookingDialog } from './CancelBookingDialog';
 
@@ -48,7 +51,7 @@ export function MyBookingsPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <motion.div variants={pageVariants} initial="initial" animate="animate" className="space-y-6">
       <div className="space-y-1">
         <h1
           className="text-3xl font-medium tracking-tight text-ink"
@@ -64,23 +67,37 @@ export function MyBookingsPage() {
       {successNotice && <Alert tone="success">{successNotice}</Alert>}
 
       {bookings.length > 0 && (
-        <div role="tablist" aria-label="Filter bookings" className="flex flex-wrap gap-2">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                filter === tab.key
-                  ? 'bg-primary text-white'
-                  : 'bg-surface text-muted border border-border hover:text-ink'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          aria-label="Filter bookings"
+          className="flex flex-wrap gap-6 border-b border-border"
+        >
+          {tabs.map((tab) => {
+            const isActive = filter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setFilter(tab.key)}
+                className={`relative pb-3 text-sm transition-colors cursor-pointer ${
+                  isActive
+                    ? 'font-semibold text-primary'
+                    : 'font-medium text-muted hover:text-ink'
+                }`}
+              >
+                {tab.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="bookings-filter-underline"
+                    transition={{ duration: 0.2, ease: MOTION_EASE }}
+                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -147,10 +164,19 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="rounded-xl border border-border bg-surface p-5 shadow-xs"
+                className="rounded-xl border border-border bg-surface p-5 shadow-[var(--shadow-card)]"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="space-y-2">
+                  <div className="flex items-start gap-4">
+                    <img
+                      src={getCategoryImage(booking.event.category)}
+                      alt={`${getCategoryLabel(booking.event.category)}: ${booking.event.name}`}
+                      width={96}
+                      height={64}
+                      loading="lazy"
+                      className="hidden sm:block h-16 w-24 shrink-0 rounded-lg object-cover border border-border"
+                    />
+                    <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-primary bg-accent/60 px-2 py-0.5 rounded">
                         {booking.bookingReference}
@@ -184,6 +210,7 @@ export function MyBookingsPage() {
                         ? ` · Cancelled on ${formatEventDateTime(booking.cancelledAt)}`
                         : ''}
                     </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-row items-center justify-between gap-4 border-t border-border pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
@@ -223,6 +250,6 @@ export function MyBookingsPage() {
           setSuccessNotice(`Booking cancelled (${ref}). Your tickets have been returned to inventory.`);
         }}
       />
-    </div>
+    </motion.div>
   );
 }

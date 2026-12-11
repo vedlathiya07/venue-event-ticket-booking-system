@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Minus, Plus } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../../components/ui/Alert';
@@ -9,6 +10,8 @@ import { ApiError } from '../../lib/api/client';
 import type { BookingRecord, VenueEvent } from '../../lib/api/types';
 import { formatInr } from '../../lib/currency';
 import { formatEventDateTime } from '../../lib/datetime';
+import { MOTION_DURATION, MOTION_EASE } from '../../lib/motion';
+import { getCategoryImage, getCategoryLabel } from '../events/categoryVisuals';
 import { eventKeys } from '../events/eventsApi';
 import { bookEventTickets, bookingKeys } from './bookingsApi';
 
@@ -92,7 +95,13 @@ export function BookingDialog({
       {confirmedBooking ? (
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-lg border border-[#BFE3CC] bg-success-bg p-4 text-success-ink">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <motion.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: MOTION_DURATION.success, ease: MOTION_EASE }}
+            >
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            </motion.div>
             <div className="space-y-1 text-sm">
               <p className="font-semibold">Booking confirmed</p>
               <p>
@@ -140,13 +149,22 @@ export function BookingDialog({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="rounded-lg border border-border bg-canvas p-4 space-y-1.5">
-            <h3 className="font-semibold text-ink">{event.name}</h3>
-            <p className="text-sm text-muted">{formatEventDateTime(event.eventDate)}</p>
-            <p className="text-sm text-muted">{event.venue}</p>
-            <p className="text-xs font-medium text-primary pt-1">
-              {event.availableSeats} seats currently available
-            </p>
+          <div className="flex items-start gap-3.5 rounded-xl border border-border bg-canvas p-3.5">
+            <img
+              src={getCategoryImage(event.category)}
+              alt={`${getCategoryLabel(event.category)}: ${event.name}`}
+              width={88}
+              height={56}
+              className="h-14 w-22 shrink-0 rounded-lg object-cover border border-border"
+            />
+            <div className="min-w-0 space-y-1">
+              <h3 className="font-semibold text-ink truncate">{event.name}</h3>
+              <p className="text-xs text-muted">{formatEventDateTime(event.eventDate)}</p>
+              <p className="text-xs text-muted truncate">{event.venue}</p>
+              <p className="text-xs font-medium text-primary">
+                {event.availableSeats} seats currently available
+              </p>
+            </div>
           </div>
 
           {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
