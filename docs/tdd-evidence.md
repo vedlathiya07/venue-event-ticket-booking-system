@@ -139,5 +139,9 @@ This log records genuine Red-Green-Refactor cycles executed during development, 
 
 ### Slice D — Booking Dialog & Confirmation (`REQ-FE-03`)
 - **RED:** `apps/web/tests/booking.test.tsx` — `npm run test:web` failed with `Unable to find role="dialog"` (commit `c3eb289`).
-- **GREEN:** Implemented `bookingsApi.ts` and `BookingDialog.tsx` with quantity stepper, live estimate, reservation notice, confirmation reference view, and conflict/network handling. `npm run test:web` passed (16/16).
+- **GREEN:** Implemented `bookingsApi.ts` and `BookingDialog.tsx` with quantity stepper, live estimate, reservation notice, confirmation reference view, and conflict/network handling. `npm run test:web` passed (16/16) (commit `531418f`).
+
+### Slice E — My Bookings & Cancellation (`REQ-FE-04`)
+- **RED:** `apps/web/tests/myBookings.test.tsx` — `npm run test:web` failed on placeholder `/my-bookings` (commit `efa0ea7`).
+- **GREEN:** Implemented `CancelBookingDialog.tsx` and `MyBookingsPage.tsx` with status tabs, historical totals, `canCancel` enforcement, live clock refresh, and empty state. `npm run test:web` passed (18/18).
 

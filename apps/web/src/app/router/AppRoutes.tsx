@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../../features/auth/LoginPage';
 import { RegisterPage } from '../../features/auth/RegisterPage';
+import { MyBookingsPage } from '../../features/bookings/MyBookingsPage';
 import { EventsPage } from '../../features/events/EventsPage';
 import {
   NotFoundPage,
@@ -22,7 +23,7 @@ export function AppRoutes() {
 
       <Route element={<RequireAuth />}>
         <Route path="/events" element={<EventsPage />} />
-        <Route path="/my-bookings" element={<div>My Bookings</div>} />
+        <Route path="/my-bookings" element={<MyBookingsPage />} />
 
         <Route element={<RequireAdmin />}>
           <Route path="/admin/events" element={<div>Admin Events</div>} />
