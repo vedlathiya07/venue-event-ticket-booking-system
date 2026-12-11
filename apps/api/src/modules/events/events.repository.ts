@@ -158,6 +158,22 @@ export class EventsRepository {
     return rows.map(mapEventRow);
   }
 
+  getById(id: string): EventRecord {
+    const row = this.db
+      .prepare(
+        `SELECT ${EVENT_COLUMNS}
+         FROM events
+         WHERE id = ? AND deleted_at IS NULL`,
+      )
+      .get(id) as EventRow | undefined;
+
+    if (!row) {
+      throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+    }
+
+    return mapEventRow(row);
+  }
+
   updateEvent(id: string, input: UpdateEventInput, nowIso: string): EventRecord {
     try {
       const result = this.db

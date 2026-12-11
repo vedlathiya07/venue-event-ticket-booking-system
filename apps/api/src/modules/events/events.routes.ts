@@ -24,6 +24,7 @@ export function createEventsRouter(deps: {
   router.use(authenticate);
   router.get('/', controller.listUpcoming);
   router.get('/search', controller.search);
+  router.get('/:id', controller.getById);
   router.post('/', requireAdmin, controller.create);
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.remove);

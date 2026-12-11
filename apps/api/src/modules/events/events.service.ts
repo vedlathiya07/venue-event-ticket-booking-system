@@ -45,6 +45,10 @@ export class EventsService {
     return this.repo.searchUpcoming(this.clock().toISOString(), filters);
   }
 
+  getEventById(id: string): EventRecord {
+    return this.repo.getById(id);
+  }
+
   updateEvent(id: string, input: UpdateEventInput): EventRecord {
     return this.repo.updateEvent(id, input, this.clock().toISOString());
   }

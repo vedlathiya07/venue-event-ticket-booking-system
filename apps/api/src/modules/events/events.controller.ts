@@ -40,6 +40,16 @@ export class EventsController {
     }
   };
 
+  getById = (req: Request, res: Response, next: NextFunction): void => {
+    try {
+      const id = String(req.params.id ?? '');
+      const event = this.service.getEventById(id);
+      res.status(200).json({ event });
+    } catch (err) {
+      next(err);
+    }
+  };
+
   update = (req: Request, res: Response, next: NextFunction): void => {
     try {
       const id = String(req.params.id ?? '');

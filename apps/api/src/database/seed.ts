@@ -9,10 +9,12 @@ import { runMigrations } from './migrator.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(__dirname, '../..');
 
-function daysFromNowIso(days: number, hourUtc = 18): string {
+function daysFromNowIstIso(days: number, hourIst: number, minuteIst = 0): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + days);
-  date.setUTCHours(hourUtc, 0, 0, 0);
+  // IST is UTC+05:30 (330 minutes ahead of UTC)
+  const utcMinutes = hourIst * 60 + minuteIst - 330;
+  date.setUTCHours(0, utcMinutes, 0, 0);
   return date.toISOString();
 }
 
@@ -60,8 +62,8 @@ async function seed(): Promise<void> {
         category: 'CONCERT',
         description:
           'An intimate open-air evening of stripped-back acoustic sets under the conservatory canopy.',
-        eventDate: daysFromNowIso(7, 19),
-        ticketPrice: 45000,
+        eventDate: daysFromNowIstIso(7, 19, 0),
+        ticketPrice: 79900,
         availableSeats: 120,
       },
       {
@@ -72,8 +74,8 @@ async function seed(): Promise<void> {
         category: 'CONFERENCE',
         description:
           'Full-day practitioner conference on TDD, evolutionary architecture, and sustainable delivery.',
-        eventDate: daysFromNowIso(14, 9),
-        ticketPrice: 129000,
+        eventDate: daysFromNowIstIso(14, 10, 0),
+        ticketPrice: 249900,
         availableSeats: 85,
       },
       {
@@ -84,8 +86,8 @@ async function seed(): Promise<void> {
         category: 'THEATRE',
         description:
           'A contemporary two-act drama exploring memory, architecture, and family resilience.',
-        eventDate: daysFromNowIso(21, 19),
-        ticketPrice: 65000,
+        eventDate: daysFromNowIstIso(21, 19, 30),
+        ticketPrice: 95000,
         availableSeats: 48,
       },
       {
@@ -95,9 +97,9 @@ async function seed(): Promise<void> {
         venue: 'Central Athletics Stadium, Hyderabad',
         category: 'SPORTS',
         description:
-          'Evening floodlit 10K and 5K track finals featuring regional club relays.',
-        eventDate: daysFromNowIso(28, 17),
-        ticketPrice: 30000,
+          'Morning 10K and 5K track finals featuring regional club relays.',
+        eventDate: daysFromNowIstIso(28, 6, 30),
+        ticketPrice: 60000,
         availableSeats: 250,
       },
       {
@@ -108,8 +110,8 @@ async function seed(): Promise<void> {
         category: 'WORKSHOP',
         description:
           'Hands-on weekend studio workshop covering centering, trimming, and matte mineral glazes.',
-        eventDate: daysFromNowIso(10, 11),
-        ticketPrice: 80000,
+        eventDate: daysFromNowIstIso(10, 11, 0),
+        ticketPrice: 149900,
         availableSeats: 0,
       },
       {
@@ -120,8 +122,8 @@ async function seed(): Promise<void> {
         category: 'FESTIVAL',
         description:
           'Two stages of modern jazz quartets paired with regional roasters and culinary makers.',
-        eventDate: daysFromNowIso(35, 16),
-        ticketPrice: 95000,
+        eventDate: daysFromNowIstIso(35, 17, 0),
+        ticketPrice: 189900,
         availableSeats: 160,
       },
     ];
