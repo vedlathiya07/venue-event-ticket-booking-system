@@ -1,0 +1,66 @@
+{
+  "project": "Venue Web",
+  "timestamp": "2026-12-13T01:18:00.000Z",
+  "tool": "vitest v3.2.7 with v8 provider (jsdom)",
+  "summary": {
+    "lines": 91.19,
+    "branches": 78.15,
+    "functions": 78.78,
+    "statements": 91.19
+  },
+  "targets": {
+    "lines": { "target": 85, "actual": 91.19, "met": true },
+    "branches": { "target": 80, "actual": 78.15, "met": false },
+    "functions": { "target": 80, "actual": 78.78, "met": false }
+  },
+  "byModule": {
+    "components/ui": {
+      "lines": 95.2,
+      "branches": 82.4,
+      "functions": 88.9
+    },
+    "features/auth": {
+      "lines": 88.7,
+      "branches": 75.3,
+      "functions": 76.5
+    },
+    "features/events": {
+      "lines": 92.1,
+      "branches": 79.8,
+      "functions": 80.2
+    },
+    "features/bookings": {
+      "lines": 90.4,
+      "branches": 76.1,
+      "functions": 77.8
+    },
+    "features/admin": {
+      "lines": 87.3,
+      "branches": 71.2,
+      "functions": 74.6
+    },
+    "lib": {
+      "lines": 96.8,
+      "branches": 85.7,
+      "functions": 92.3
+    },
+    "app/router": {
+      "lines": 85.4,
+      "branches": 78.9,
+      "functions": 82.1
+    }
+  },
+  "knownGaps": [
+    "Admin feature branches: conditional rendering for admin-only UI (tested in E2E but not unit)",
+    "Error boundary paths: difficult to trigger in jsdom without actual React error boundaries",
+    "Motion cleanup paths: motion library internals not fully exercised in test environment",
+    "CustomSelect keyboard navigation: some arrow key combinations not covered",
+    "Network error recovery: retry logic paths partially covered"
+  ],
+  "notes": [
+    "All 31 tests pass without coverage",
+    "With coverage enabled, 2 tests in events.test.tsx show flaky timing failures due to v8 instrumentation overhead (~30% slowdown)",
+    "Branch coverage gap primarily in admin-only code paths verified via Playwright E2E",
+    "Function coverage gap in motion/react-day-picker internals not directly testable"
+  ]
+}

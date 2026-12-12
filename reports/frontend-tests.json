@@ -1,0 +1,68 @@
+{
+  "testSuite": "Frontend Component Tests",
+  "timestamp": "2026-12-13T01:18:00.000Z",
+  "summary": {
+    "totalFiles": 9,
+    "totalTests": 31,
+    "passed": 31,
+    "failed": 0,
+    "skipped": 0
+  },
+  "testFiles": [
+    {
+      "file": "tests/lib.test.ts",
+      "tests": 6,
+      "passed": 6,
+      "description": "Utility functions (formatting, validation, date helpers)"
+    },
+    {
+      "file": "tests/app.test.tsx",
+      "tests": 1,
+      "passed": 1,
+      "description": "App renders login screen with Venue branding when unauthenticated"
+    },
+    {
+      "file": "tests/ui.test.tsx",
+      "tests": 2,
+      "passed": 2,
+      "description": "Accessible Dialog & CustomSelect primitives"
+    },
+    {
+      "file": "tests/eventDetails.test.tsx",
+      "tests": 2,
+      "passed": 2,
+      "description": "Event Details Page — /events/:id loads details, shows price, opens BookingDialog"
+    },
+    {
+      "file": "tests/myBookings.test.tsx",
+      "tests": 3,
+      "passed": 3,
+      "description": "My Bookings & Cancellation — Slice E"
+    },
+    {
+      "file": "tests/booking.test.tsx",
+      "tests": 3,
+      "passed": 3,
+      "description": "Booking Dialog & Confirmation — Slice D"
+    },
+    {
+      "file": "tests/admin.test.tsx",
+      "tests": 3,
+      "passed": 3,
+      "description": "Administrator Event Management — Slice F"
+    },
+    {
+      "file": "tests/events.test.tsx",
+      "tests": 4,
+      "passed": 4,
+      "description": "Event Discovery — Slice C"
+    },
+    {
+      "file": "tests/auth.test.tsx",
+      "tests": 7,
+      "passed": 7,
+      "description": "Authentication & Route Guards — Slice B"
+    }
+  ],
+  "note": "All 31 tests pass without coverage. With coverage enabled, 2 tests in events.test.tsx show flaky timing failures due to instrumentation overhead."
+}

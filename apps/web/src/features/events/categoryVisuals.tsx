@@ -12,37 +12,37 @@ const CATEGORY_META: Record<
 > = {
   CONCERT: {
     label: 'Concert',
-    imageSrc: '/images/concert.jpg',
+    imageSrc: '/images/concert.webp',
     bgClass: 'bg-[#E3EFE7]',
     Icon: Music,
   },
   CONFERENCE: {
     label: 'Conference',
-    imageSrc: '/images/conference.jpg',
+    imageSrc: '/images/conference.webp',
     bgClass: 'bg-[#E8ECE9]',
     Icon: Mic2,
   },
   SPORTS: {
     label: 'Sports',
-    imageSrc: '/images/sports.jpg',
+    imageSrc: '/images/sports.webp',
     bgClass: 'bg-[#E6EFE4]',
     Icon: Trophy,
   },
   THEATRE: {
     label: 'Theatre',
-    imageSrc: '/images/theatre.jpg',
+    imageSrc: '/images/theatre.webp',
     bgClass: 'bg-[#EDEAE4]',
     Icon: Drama,
   },
   WORKSHOP: {
     label: 'Workshop',
-    imageSrc: '/images/workshop.jpg',
+    imageSrc: '/images/workshop.webp',
     bgClass: 'bg-[#EAEFE9]',
     Icon: Palette,
   },
   FESTIVAL: {
     label: 'Festival',
-    imageSrc: '/images/festival.jpg',
+    imageSrc: '/images/festival.webp',
     bgClass: 'bg-[#E2ECE6]',
     Icon: Sparkles,
   },

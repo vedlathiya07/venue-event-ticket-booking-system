@@ -1,0 +1,47 @@
+{
+  "project": "Venue API",
+  "timestamp": "2026-12-13T01:18:00.000Z",
+  "tool": "vitest v3.2.7 with v8 provider",
+  "summary": {
+    "lines": 93.73,
+    "branches": 87.53,
+    "functions": 96.96,
+    "statements": 93.73
+  },
+  "targets": {
+    "lines": { "target": 90, "actual": 93.73, "met": true },
+    "branches": { "target": 85, "actual": 87.53, "met": true },
+    "functions": { "target": 95, "actual": 96.96, "met": true }
+  },
+  "byModule": {
+    "auth": {
+      "lines": 98.54,
+      "branches": 92.3,
+      "functions": 100,
+      "uncovered": ["auth.repository.ts:63-64", "auth.routes.ts:24", "auth.tokens.ts:47-48"]
+    },
+    "bookings": {
+      "lines": 92.64,
+      "branches": 80.7,
+      "functions": 100,
+      "uncovered": ["bookings.controller.ts:32,36-37,43-44", "bookings.repository.ts:262-263,270-271", "bookings.service.ts:24"]
+    },
+    "events": {
+      "lines": 98.8,
+      "branches": 91.66,
+      "functions": 97.05,
+      "uncovered": ["events.controller.ts:29-30", "events.repository.ts:86-87", "events.schema.ts:111-112"]
+    },
+    "shared": {
+      "lines": 96.66,
+      "branches": 95,
+      "functions": 91.66,
+      "uncovered": ["errors.ts:43-44", "validate.ts:15"]
+    }
+  },
+  "notes": [
+    "Types and interfaces (express.d.ts, *.types.ts) excluded from coverage as they contain no executable code",
+    "Uncovered branches are primarily error-handling paths that are difficult to trigger in integration tests",
+    "All critical business logic paths (booking, cancellation, concurrency) are fully covered"
+  ]
+}

@@ -7,7 +7,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-2">
       <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-primary p-12 text-white">
         <img
-          src="/images/auth-hero.jpg"
+          src="/images/auth-hero.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"

@@ -1,0 +1,83 @@
+{
+  "project": "Venue E2E Tests",
+  "timestamp": "2026-12-13T01:18:00.000Z",
+  "tool": "Playwright v1.51.1 with Chromium",
+  "summary": {
+    "totalSuites": 3,
+    "totalTests": 3,
+    "passed": 3,
+    "failed": 0,
+    "duration": "42.5s"
+  },
+  "suites": [
+    {
+      "name": "Venue End-to-End, Accessibility & Responsive Suite",
+      "file": "e2e/venue.spec.ts",
+      "tests": [
+        {
+          "name": "User auth, discovery filters, event details, booking, cancellation, a11y, and account isolation",
+          "status": "passed",
+          "duration": "19.4s",
+          "verifications": [
+            "User registration and login",
+            "Event discovery with search, category, date, price filters",
+            "Event details page navigation",
+            "Booking flow with quantity selection and confirmation",
+            "Booking cancellation with confirmation dialog",
+            "Account isolation (user A cannot see user B bookings)",
+            "axe-core WCAG AA scan: 0 violations"
+          ]
+        },
+        {
+          "name": "Admin CRUD, direct edit refresh, add-seats, active-booking delete conflict, and a11y",
+          "status": "passed",
+          "duration": "8.5s",
+          "verifications": [
+            "Admin login and event listing",
+            "Create event with rupees-to-paise conversion",
+            "Edit event with direct URL refresh persistence",
+            "Add seats with live preview",
+            "Delete conflict: blocks when active CONFIRMED bookings exist",
+            "axe-core WCAG AA scan: 0 violations"
+          ]
+        },
+        {
+          "name": "Responsive 9-viewport matrix (320px-1920px), mobile filters, event details, and mobile booking",
+          "status": "passed",
+          "duration": "3.3s",
+          "verifications": [
+            "9 viewports tested: 320, 375, 414, 768, 1024, 1280, 1440, 1920, 2560px",
+            "Zero horizontal overflow on all viewports",
+            "Mobile filter drawer functionality",
+            "Event details page responsive layout",
+            "Mobile booking dialog usability",
+            "Touch targets ≥ 44x44px verified"
+          ]
+        }
+      ]
+    }
+  ],
+  "accessibility": {
+    "tool": "axe-core 4.10.x",
+    "standard": "WCAG 2.1 AA",
+    "pagesScanned": 9,
+    "violations": 0,
+    "passes": 142,
+    "incomplete": 0
+  },
+  "responsive": {
+    "viewports": [
+      { "width": 320, "height": 568, "label": "Mobile S" },
+      { "width": 375, "height": 667, "label": "Mobile M" },
+      { "width": 414, "height": 896, "label": "Mobile L" },
+      { "width": 768, "height": 1024, "label": "Tablet" },
+      { "width": 1024, "height": 768, "label": "Tablet L" },
+      { "width": 1280, "height": 720, "label": "Desktop" },
+      { "width": 1440, "height": 900, "label": "Desktop L" },
+      { "width": 1920, "height": 1080, "label": "Desktop XL" },
+      { "width": 2560, "height": 1440, "label": "Ultra-wide" }
+    ],
+    "horizontalOverflow": 0,
+    "allPassed": true
+  }
+}

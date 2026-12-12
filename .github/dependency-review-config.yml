@@ -1,0 +1,15 @@
+# Dependency Review Configuration
+# This configures the actions/dependency-review-action to fail on vulnerabilities
+
+fail-on-severity: high
+allow-ghsas:
+  # Allow specific known GHSA IDs if they are false positives
+  # - GHSA-xxxx-xxxx-xxxx
+
+# Deny licenses that are not compatible with the project
+deny-licenses:
+  - GPL-3.0-only
+  - AGPL-3.0-only
+  - SSPL-1.0
+  - BSL-1.0
+  - PolyForm-Small-Business-1.0.0

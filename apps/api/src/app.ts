@@ -9,12 +9,19 @@ import { loadEnv, type EnvConfig } from './config/env.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createBookingsRouter } from './modules/bookings/bookings.routes.js';
 import { createEventsRouter } from './modules/events/events.routes.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const apiRoot = path.resolve(__dirname, '..');
+const webDistPath = path.resolve(apiRoot, '../web/dist');
 
 export interface AppDependencies {
   db: Database.Database;
   clock?: Clock;
   env?: EnvConfig;
   authRateLimitMax?: number;
+  serveStatic?: boolean;
 }
 
 export function createApp({
@@ -22,6 +29,7 @@ export function createApp({
   clock = systemClock,
   env = loadEnv(),
   authRateLimitMax,
+  serveStatic = env.NODE_ENV === 'production',
 }: AppDependencies): Express {
   const app = express();
 
@@ -46,6 +54,33 @@ export function createApp({
   app.use('/api/auth', createAuthRouter({ db, env, clock, authRateLimitMax }));
   app.use('/api/events', createEventsRouter({ db, env, clock }));
   app.use('/api', createBookingsRouter({ db, env, clock }));
+
+  // Production static serving with SPA fallback
+  if (serveStatic) {
+    app.use(express.static(webDistPath, {
+      maxAge: '1y',
+      etag: true,
+      lastModified: true,
+    }));
+
+    // SPA fallback - serve index.html for all non-API, non-asset routes
+    app.get('*', (req, res, next) => {
+      // Skip API routes
+      if (req.path.startsWith('/api/')) {
+        return next();
+      }
+      // Skip asset files (they should have been served by express.static)
+      if (req.path.startsWith('/assets/')) {
+        return next();
+      }
+      // Serve index.html for SPA routing
+      res.sendFile(path.join(webDistPath, 'index.html'), (err) => {
+        if (err) {
+          next(err);
+        }
+      });
+    });
+  }
 
   app.use(errorHandler);
   return app;

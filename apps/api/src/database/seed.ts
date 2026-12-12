@@ -20,6 +20,14 @@ function daysFromNowIstIso(days: number, hourIst: number, minuteIst = 0): string
 
 async function seed(): Promise<void> {
   const env = loadEnv();
+
+  // Prevent seed from running in production
+  if (env.NODE_ENV === 'production') {
+    console.error('Seed script cannot run in production environment.');
+    console.error('Set NODE_ENV=development or remove NODE_ENV to run seed.');
+    process.exit(1);
+  }
+
   const dbPath = path.isAbsolute(env.DATABASE_PATH)
     ? env.DATABASE_PATH
     : path.resolve(apiRoot, env.DATABASE_PATH);

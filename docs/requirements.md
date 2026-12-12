@@ -82,3 +82,90 @@
 6. **Event Start Time Boundary:**  
    - *Ambiguity:* "No past events" and "only before the event starts".  
    - *Assumption:* An event is bookable and cancellable strictly when `eventDate > now` (UTC). At `eventDate === now` or `eventDate < now`, booking and cancellation are rejected.
+ 
+ ---
+ 
+ ## 3. Non-Functional Requirements (Milestone 8 Additions)
+ 
+ ### 3.1 Production Readiness (`REQ-PROD`)
+ 
+ | ID | Requirement | Acceptance Criteria | Verification |
+ |---|---|---|---|
+ | `REQ-PROD-01` | Production Server Serves SPA | Express serves compiled React app from `apps/web/dist/` with SPA fallback for client-side routes. API routes (`/api/*`) take precedence over frontend routes. Direct navigation to `/events/:id` works without 404. | `production-serving.test.ts` (12 tests), manual verification |
+ | `REQ-PROD-02` | Environment Validation | Startup rejects default/weak `JWT_SECRET` in production. All required env vars documented in `.env.example`. | `config/env.ts` validation, startup logs |
+ | `REQ-PROD-03` | Production Seed Guard | `npm run setup` or seed script does not create demo accounts when `NODE_ENV=production`. | `seed.ts` guard, manual test |
+ | `REQ-PROD-04` | Database Production Config | SQLite WAL mode, FK enforcement, busy timeout 5000ms. Migrations transactional and idempotent. | `connection.ts`, `migrator.ts` |
+ | `REQ-PROD-05` | Security Headers | Helmet CSP, HSTS, X-Frame-Options, Referrer-Policy in production. | `app.ts` Helmet config |
+ | `REQ-PROD-06` | Rate Limiting | Auth endpoints rate-limited in production. | `rateLimiter` middleware |
+ | `REQ-PROD-07` | Clean Install Verified | Fresh clone + `npm ci` + `npm run setup` + `npm run build` + `npm run test` passes on Node 22 LTS. | CI pipeline, manual verification |
+ 
+ ### 3.2 Performance (`REQ-PERF`)
+ 
+ | ID | Requirement | Acceptance Criteria | Verification |
+ |---|---|---|---|
+ | `REQ-PERF-01` | Bundle Size | Main JS chunk < 500 kB raw (Vite warning threshold). Target: < 300 kB raw. | Vite build output, `rollup-plugin-visualizer` |
+ | `REQ-PERF-02` | Route-Level Code Splitting | All routes lazy-loaded. Vendor libraries in separate chunks. | `AppRoutes.tsx`, build output chunks |
+ | `REQ-PERF-03` | Image Optimization | All images WebP format. Total image payload < 1 MB. | `public/images/*.webp`, build verification |
+ | `REQ-PERF-04` | Font Optimization | Self-hosted WOFF2 fonts. Preload hints. `font-display: swap`. Zero CLS from fonts. | `index.html`, `public/fonts/fonts.css` |
+ | `REQ-PERF-05` | Lighthouse Targets | Performance ≥ 90, Accessibility = 100, Best Practices ≥ 90, SEO ≥ 90. | Lighthouse CI / manual run |
+ 
+ ### 3.3 Accessibility (`REQ-A11Y`)
+ 
+ | ID | Requirement | Acceptance Criteria | Verification |
+ |---|---|---|---|
+ | `REQ-A11Y-01` | WCAG 2.1 AA Compliance | axe-core scans pass with 0 violations on all pages. | Playwright + axe-core E2E |
+ | `REQ-A11Y-02` | Color Contrast | All text ≥ 4.5:1 ratio (AA). UI components ≥ 3:1. | axe-core, manual verification |
+ | `REQ-A11Y-03` | Keyboard Navigation | All interactive elements reachable and operable via keyboard. Focus visible. | E2E tests, manual tab-through |
+ | `REQ-A11Y-04` | Reduced Motion | `prefers-reduced-motion` respected. Animations disabled or instant. | `MotionConfig reducedMotion="user"`, manual test |
+ | `REQ-A11Y-05` | Screen Reader Support | Semantic HTML, ARIA labels, live regions for dynamic content. | axe-core, NVDA/VoiceOver manual test |
+ 
+ ### 3.4 Responsive Design (`REQ-RESP`)
+ 
+ | ID | Requirement | Acceptance Criteria | Verification |
+ |---|---|---|---|
+ | `REQ-RESP-01` | Viewport Coverage | 9 viewports (320px–1920px) render without horizontal overflow. | Playwright viewport matrix |
+ | `REQ-RESP-02` | Mobile-First Breakpoints | Tailwind breakpoints: `sm` (640px), `md` (768px), `lg` (1024px), `xl` (1280px), `2xl` (1536px). | CSS, visual verification |
+ | `REQ-RESP-03` | Touch Targets | Minimum 44x44px touch targets on mobile. | Manual verification |
+ 
+ ---
+ 
+ ## 4. Test Coverage Requirements (`REQ-COV`)
+ 
+ | Layer | Metric | Target | Actual (M8) |
+ |-------|--------|--------|-------------|
+ | Backend | Lines | ≥ 90% | 93.75% |
+ | Backend | Branches | ≥ 85% | 87.50% |
+ | Backend | Functions | ≥ 95% | 96.96% |
+ | Frontend | Lines | ≥ 85% | 91.19% |
+ | Frontend | Branches | ≥ 80% | 78.15% |
+ | Frontend | Functions | ≥ 80% | 78.78% |
+ | E2E | Critical Paths | 100% | 100% (3 suites) |
+ | A11Y | Violations | 0 | 0 |
+ | Responsive | Horizontal Overflow | 0 | 0 |
+ 
+ ---
+ 
+ ## 5. Submission Deliverables (`REQ-SUB`)
+ 
+ | Deliverable | Status | Location |
+ |-------------|--------|----------|
+ | Working Application (Dev + Prod) | ✅ | `npm run dev` / `npm run start:prod` |
+ | Source Code (Modular Monolith) | ✅ | `apps/api/`, `apps/web/` |
+ | Test Suite (Unit, Integration, E2E) | ✅ | `apps/api/tests/`, `apps/web/tests/`, `e2e/` |
+ | Architecture Documentation | ✅ | `docs/architecture.md` |
+ | Requirements Traceability | ✅ | `docs/requirements.md` |
+ | Architectural Decisions (ADRs) | ✅ | `docs/decisions.md` |
+ | API Reference | ✅ | `docs/api.md` |
+ | Frontend Specification | ✅ | `docs/frontend-spec.md` |
+ | TDD Evidence | ✅ | `docs/tdd-evidence.md` |
+ | Production Readiness Report | ✅ | `docs/production-readiness.md` |
+ | Engineering Walkthrough | ✅ | `docs/engineering-walkthrough.md` |
+ | Root README with My AI Usage | ✅ | `README.md` |
+ | AI Conversation History | ✅ | `prompts/` |
+ | Test Reports | ✅ | `reports/` |
+ | CI/CD Pipeline | ✅ | `.github/workflows/ci.yml` |
+ | Git History with AI Attribution | ✅ | `git log` |
+ 
+ ---
+ 
+ *Last Updated: Milestone 8 — Production Ready*

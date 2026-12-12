@@ -1,0 +1,121 @@
+{
+  "testSuite": "Backend API Tests",
+  "timestamp": "2026-12-13T01:18:00.000Z",
+  "summary": {
+    "totalFiles": 18,
+    "totalTests": 72,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0
+  },
+  "testFiles": [
+    {
+      "file": "tests/auth/password.unit.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "description": "Password security — Cycle D"
+    },
+    {
+      "file": "tests/production-serving.test.ts",
+      "tests": 12,
+      "passed": 12,
+      "description": "Production Serving - SPA Fallback with API Precedence"
+    },
+    {
+      "file": "tests/auth/rbac.integration.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "description": "Administrator authorization & privilege escalation — Cycle H"
+    },
+    {
+      "file": "tests/bookings/my-bookings.integration.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "description": "GET /api/bookings/me — Cycle J: User-scoped booking history"
+    },
+    {
+      "file": "tests/bookings/rollback.integration.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "description": "Booking transaction rollback — Cycle G"
+    },
+    {
+      "file": "tests/events/list-search.integration.test.ts",
+      "tests": 4,
+      "passed": 4,
+      "description": "GET /api/events — Cycle E & F: Event listing, search & filtering"
+    },
+    {
+      "file": "tests/auth/register.integration.test.ts",
+      "tests": 7,
+      "passed": 7,
+      "description": "POST /api/auth/register — Cycle A & C"
+    },
+    {
+      "file": "tests/auth/middleware.integration.test.ts",
+      "tests": 4,
+      "passed": 4,
+      "description": "Auth middleware & dual JWT transport — Cycle G"
+    },
+    {
+      "file": "tests/events/create.integration.test.ts",
+      "tests": 6,
+      "passed": 6,
+      "description": "POST /api/events — Cycle A: Admin event creation"
+    },
+    {
+      "file": "tests/bookings/cancel.integration.test.ts",
+      "tests": 3,
+      "passed": 3,
+      "description": "POST /api/bookings/:id/cancel — Cycles A-E"
+    },
+    {
+      "file": "tests/auth/login.integration.test.ts",
+      "tests": 4,
+      "passed": 4,
+      "description": "POST /api/auth/login — Cycle E & F"
+    },
+    {
+      "file": "tests/bookings/cancel-concurrency.integration.test.ts",
+      "tests": 4,
+      "passed": 4,
+      "description": "Concurrent cancellation & mixed inventory — Cycles G-H"
+    },
+    {
+      "file": "tests/events/manage.integration.test.ts",
+      "tests": 5,
+      "passed": 5,
+      "description": "PUT/DELETE /api/events/:id, POST /api/events/:id/add-seats"
+    },
+    {
+      "file": "tests/health.integration.test.ts",
+      "tests": 1,
+      "passed": 1,
+      "description": "Health endpoint"
+    },
+    {
+      "file": "tests/auth/session.integration.test.ts",
+      "tests": 1,
+      "passed": 1,
+      "description": "Session management"
+    },
+    {
+      "file": "tests/bookings/book.integration.test.ts",
+      "tests": 6,
+      "passed": 6,
+      "description": "POST /api/events/:id/book — Cycles A-F"
+    },
+    {
+      "file": "tests/bookings/concurrency.integration.test.ts",
+      "tests": 5,
+      "passed": 5,
+      "description": "Concurrent booking & admin interactions — Cycles H-I"
+    },
+    {
+      "file": "tests/events/details.integration.test.ts",
+      "tests": 2,
+      "passed": 2,
+      "description": "GET /api/events/:id — Event details"
+    }
+  ]
+}

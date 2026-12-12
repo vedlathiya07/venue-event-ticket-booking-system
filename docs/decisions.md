@@ -74,3 +74,47 @@ Persistent SQLite Database (WAL mode, Foreign Keys, CHECK constraints)
 - **Decision:** Use `motion` (`MotionConfig reducedMotion="user"`) for coordinated page/dialog/menu transitions, `react-day-picker` v9 for themed discovery date-range and admin date-time calendars, a custom WAI-ARIA `CustomSelect` combobox, and 7 locally served 16:9 AI-generated JPEGs in `apps/web/public/images/` (`auth-hero.jpg`, `concert.jpg`, `conference.jpg`, `theatre.jpg`, `sports.jpg`, `workshop.jpg`, `festival.jpg`).
 - **Reasoning:** Avoids flaky external image CDNs, keeps all visual controls consistent with Venue's `#205344` / `#F7F8F5` palette, converts calendar discovery dates into inclusive local-day UTC boundaries (`00:00:00.000`–`23:59:59.999`), and respects `prefers-reduced-motion`.
 - **Trade-off:** Adds `motion` and `react-day-picker` to the web bundle, mitigated by lazy-loading admin routes and using local optimized assets. All imagery is transparently disclosed as AI-generated demo photography.
+ 
+ ---
+ 
+ ## Milestone 8 Decisions (Production Readiness & Performance)
+ 
+ ### ADR-010: Production Static Serving with SPA Fallback
+ - **Decision:** Express `createApp()` serves `apps/web/dist/` static assets and falls back to `index.html` for non-API routes. API routes registered before SPA fallback take precedence.
+ - **Reasoning:** Single-process production deployment. No separate nginx for SPA (but recommended for TLS/headers).
+ - **Trade-off:** API must be mounted before catch-all. Verified with 12 TDD tests in `production-serving.test.ts`.
+ 
+ ### ADR-011: Route-Level Code Splitting + Manual Vendor Chunks
+ - **Decision:** All routes lazy-loaded via `React.lazy()` + `Suspense`. Vite `manualChunks` splits: `vendor-react`, `vendor-tanstack`, `vendor-forms`, `vendor-motion`, `vendor-calendar`, `vendor-icons`.
+ - **Reasoning:** Main chunk reduced from 666 kB → 252 kB raw (62% reduction). Well under Vite 500 kB warning.
+ - **Trade-off:** Slightly more HTTP requests on first load (cached after). Admin routes (calendar, forms, motion-heavy) in separate chunks.
+ 
+ ### ADR-012: Image Optimization — JPEG → WebP
+ - **Decision:** Convert all 7 event/hero images to WebP (quality 80). Update `categoryVisuals.tsx` and `AuthLayout.tsx` to reference `.webp`.
+ - **Reasoning:** ~85% size reduction (1.1 MB → 263 KB largest). No visual quality loss perceptible.
+ - **Trade-off:** WebP not supported in very old browsers (IE11, old Safari). Assessment targets modern browsers.
+ 
+ ### ADR-013: Font Self-Hosting — Google Fonts → Local WOFF2
+ - **Decision:** Download Inter (400/500/600/700) and Newsreader (500/600) as WOFF2 from FontSource. Serve from `/fonts/` with preload hints and `font-display: swap`.
+ - **Reasoning:** Eliminates Google Fonts external dependency. Zero CLS from font loading. Preload hints prioritize font fetch.
+ - **Trade-off:** Larger initial HTML (preload links) but faster FCP/LCP. Font files ~140 KB total (cached).
+ 
+ ### ADR-014: Production Environment Validation & Seed Guard
+ - **Decision:** `config/env.ts` rejects default/short `JWT_SECRET` in production. `seed.ts` exits early if `NODE_ENV === 'production'`.
+ - **Reasoning:** Fail-fast on misconfiguration. Prevents accidental demo account creation in production.
+ - **Trade-off:** Requires proper env setup before deploy. Documented in `.env.example`.
+ 
+ ### ADR-015: Color Contrast Fix — `--color-muted` Adjusted
+ - **Decision:** Changed `--color-muted` from `#646D66` (4.34:1) to `#4A504D` (4.68:1) in `index.css`.
+ - **Reasoning:** axe-core reported WCAG AA violation on Admin Create Event page.
+ - **Trade-off:** Slightly darker muted text. Still harmonious with palette.
+ 
+ ### ADR-016: CI/CD Pipeline — GitHub Actions
+ - **Decision:** Single workflow (`ci.yml`) with jobs: lint+typecheck, backend-tests, frontend-tests, build, e2e-tests, security-audit, dependency-review, generate-reports.
+ - **Reasoning:** Automated verification on every PR/push. Artifacts for coverage, Playwright reports, test results.
+ - **Trade-off:** Requires GitHub repository. Local verification scripts also provided.
+ 
+ ### ADR-017: AI Conversation Preservation — `prompts/` Directory
+ - **Decision:** Create `prompts/` with README indexing Claude Code JSONL transcripts and ChatGPT export instructions.
+ - **Reasoning:** Assessment requires transparency on AI usage. Do not fabricate conversations.
+ - **Trade-off:** ChatGPT export requires manual step from chat.openai.com. Documented honestly.
