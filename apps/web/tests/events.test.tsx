@@ -83,6 +83,9 @@ describe('Event Discovery — Slice C', () => {
 
     renderEvents();
 
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
+
     expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
     expect(screen.getByText('₹450.00')).toBeInTheDocument();
     expect(screen.getByText(/120 seats available/i)).toBeInTheDocument();
@@ -121,6 +124,9 @@ describe('Event Discovery — Slice C', () => {
 
     const user = userEvent.setup();
     renderEvents();
+
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
 
     expect(await screen.findByText('Greenhouse Sessions')).toBeInTheDocument();
 

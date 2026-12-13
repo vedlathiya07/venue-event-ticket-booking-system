@@ -70,7 +70,9 @@ describe('Authentication & Route Guards — Slice B', () => {
     await user.type(passwordInput, 'Password123!');
     await user.click(screen.getByRole('button', { name: /^sign in$/i }));
 
-    expect(await screen.findByRole('heading', { name: /good things happen live/i })).toBeInTheDocument();
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
+    expect(screen.getByRole('heading', { name: /good things happen live/i })).toBeInTheDocument();
   });
 
   it('displays server error on invalid login credentials', async () => {

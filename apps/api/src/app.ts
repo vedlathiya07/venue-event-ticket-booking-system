@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(__dirname, '..');
-const webDistPath = path.resolve(apiRoot, '../web/dist');
+const webDistPath = path.resolve(apiRoot, '..', 'web', 'dist');
 
 export interface AppDependencies {
   db: Database.Database;

@@ -86,6 +86,9 @@ describe('Booking Dialog & Confirmation — Slice D', () => {
     const user = userEvent.setup();
     renderBookingFlow();
 
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
+
     await user.click(await screen.findByRole('button', { name: /^book$/i }));
 
     const dialog = await screen.findByRole('dialog');
@@ -139,6 +142,9 @@ describe('Booking Dialog & Confirmation — Slice D', () => {
     const user = userEvent.setup();
     renderBookingFlow();
 
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
+
     await user.click(await screen.findByRole('button', { name: /^book$/i }));
     await user.click(screen.getByRole('button', { name: /confirm reservation/i }));
 
@@ -175,6 +181,9 @@ describe('Booking Dialog & Confirmation — Slice D', () => {
 
     const user = userEvent.setup();
     renderBookingFlow();
+
+    // Wait for events page to load (auth + query + Suspense)
+    await screen.findByRole('heading', { name: /good things happen live/i });
 
     await user.click(await screen.findByRole('button', { name: /^book$/i }));
     const input = screen.getByLabelText(/number of tickets/i) as HTMLInputElement;

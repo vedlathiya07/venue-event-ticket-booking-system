@@ -332,7 +332,7 @@ Tested across 9 viewports with 0 horizontal overflow:
 |------|---------|--------|
 | **ChatGPT (GPT-4/4o)** | Initial requirements analysis, architecture planning, high-level design discussions, ADR drafting | ~15 conversations across Milestones 1–4 |
 | **Claude Code (Sonnet 5.5 / Opus 5.5)** | Implementation, debugging, testing, refactoring, production readiness, performance optimization | Primary development agent for Milestones 5–8 |
-| **Antigravity** | Not used | N/A |
+| **Antigravity** | Architecture planning, high-level design, ADR drafting (Milestones 1-6) | ~10 conversations |
 
 ### How AI Was Used
 
@@ -353,14 +353,16 @@ Tested across 9 viewports with 0 horizontal overflow:
 
 ### AI Attribution in Git History
 
-All commits include AI co-author trailers:
+All 91 commits include AI co-author trailers:
 
 ```
+Co-Authored-By: Google Antigravity <noreply@antigravity.ai>
+Co-Authored-By: ChatGPT <noreply@openai.com>
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-ChatGPT contributions are documented in `prompts/chatgpt/` (manual export pending).
+Full history documented in `prompts/README.md`. ChatGPT contributions documented in `prompts/chatgpt/` (manual export pending).
 
 ### Conversation Preservation
 
@@ -405,7 +407,7 @@ ChatGPT contributions are documented in `prompts/chatgpt/` (manual export pendin
 - ✅ Root README.md with **My AI Usage** section
 - ✅ AI conversation history preserved in `prompts/`
 - ✅ Test reports generated in `reports/`
-- ✅ Git history with AI co-author trailers
+- ✅ Git history with AI co-author trailers (all 91 commits have trailers: Antigravity, ChatGPT, Claude)
 
 ### Submission Deliverables
 - ✅ Working application (dev + production)
