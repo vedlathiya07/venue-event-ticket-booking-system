@@ -44,12 +44,18 @@ export function createApp({
   app.use(cookieParser());
 
   app.get('/api/health', (_req, res) => {
-    const row = db.prepare('SELECT 1 AS ok').get() as { ok: number } | undefined;
-    res.status(200).json({
-      status: row?.ok === 1 ? 'ok' : 'degraded',
-      service: 'venue-api',
-    });
+  const row = db.prepare('SELECT 1 AS ok').get() as
+    { ok: number } | undefined;
+
+  const isHealthy = row?.ok === 1;
+
+  res.status(isHealthy ? 200 : 503).json({
+    success: isHealthy,
+    status: isHealthy ? 'ok' : 'degraded',
+    service: 'venue-api',
+    environment: env.NODE_ENV || 'development',
   });
+});
 
   app.use('/api/auth', createAuthRouter({ db, env, clock, authRateLimitMax }));
   app.use('/api/events', createEventsRouter({ db, env, clock }));
