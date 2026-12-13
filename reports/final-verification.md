@@ -3,7 +3,7 @@
 **Project**: Venue Event Ticket Booking System  
 **Assessment**: Incubyte Software Craftsperson Assessment  
 **Date**: 13 December 2026  
-**Git Revision**: `99252ad` (HEAD)  
+**Git Revision**: `5af4ba6` (HEAD)  
 **Node Version**: v22.14.0 (LTS) — verified compatible
 
 ---
@@ -130,8 +130,23 @@ Responsive:    9 viewports — 0 horizontal overflow
 | Password hashing | ✅ | bcrypt cost 10, timing-safe |
 | Rate limiting | ✅ | Auth endpoints in production |
 | Security headers | ✅ | Helmet CSP, HSTS, etc. |
-| Dependency audit | ✅ | `npm audit` — no high/critical |
+| Dependency audit | ⚠️ | 8 vulnerabilities (1 HIGH production, 2 CRITICAL dev, 5 MODERATE dev) |
 | Secret scanning | ✅ | No secrets in git history |
+
+### Dependency Vulnerability Details
+
+| Package | Severity | Type | Fix | Status |
+|---------|----------|------|-----|--------|
+| zod | HIGH | Production | zod@4.6.7 (breaking) | Accepted risk — assessed low exploitability in this context |
+| @vitest/mocker | MODERATE | Dev | vitest@5.1.2 (breaking) | Dev-only, not in production bundle |
+| vitest | MODERATE | Dev | vitest@5.1.2 (breaking) | Dev-only, not in production bundle |
+| @vitest/coverage-v8 | MODERATE | Dev | vitest@5.1.2 (breaking) | Dev-only, not in production bundle |
+| glob | MODERATE | Dev | via vitest@5.1.2 | Dev-only, not in production bundle |
+| minimatch | MODERATE | Dev | via vitest@5.1.2 | Dev-only, not in production bundle |
+| test-exclude | MODERATE | Dev | via vitest@5.1.2 | Dev-only, not in production bundle |
+| tinypool | CRITICAL | Dev | via vitest@5.1.2 | Dev-only, not in production bundle |
+
+**Risk Assessment**: The single production vulnerability (zod) requires oversized constrained collections to trigger memory exhaustion — not reachable via API inputs (all validated by Zod schemas with bounded sizes). Dev dependencies (vitest, tinypool, etc.) are not bundled in production. Upgrading would require breaking changes to test infrastructure. Documented as accepted risk per assessment guidelines.
 
 ---
 

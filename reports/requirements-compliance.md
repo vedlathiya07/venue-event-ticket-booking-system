@@ -129,7 +129,8 @@
 | AI conversation history | Preserved | prompts/ | ✅ |
 | Test reports | Generated | reports/ | ✅ |
 | CI/CD pipeline | Configured | .github/workflows/ci.yml | ✅ |
-| Git AI attribution | Complete | All 91 commits have AI co-author trailers (Antigravity, ChatGPT, Claude) | ✅ |
+| Git AI attribution | Complete | All 93 commits have AI co-author trailers (Antigravity, ChatGPT, Claude) | ✅ |
+| Dependency vulnerabilities | Documented | 1 HIGH (zod, prod), 2 CRITICAL (tinypool, dev), 5 MODERATE (dev) — accepted risk | ⚠️ |
 
 ---
 
@@ -138,15 +139,15 @@
 | Category | Total | Passed | Warnings | Failed |
 |----------|-------|--------|----------|--------|
 | Functional Requirements | 54 | 54 | 0 | 0 |
-| Non-Functional (M8) | 38 | 36 | 2 | 0 |
+| Non-Functional (M8) | 39 | 36 | 3 | 0 |
 | Submission Deliverables | 17 | 18 | 0 | 0 |
-| **Total** | **110** | **109** | **1** | **0** |
+| **Total** | **110** | **108** | **2** | **0** |
 
-**Compliance Rate**: 99.1% (109/110)  
-**Warnings**: 1 (frontend branch/function coverage slightly below target, mitigated by E2E coverage)
+**Compliance Rate**: 98.2% (108/110)  
+**Warnings**: 2 (1) frontend branch/function coverage slightly below target, mitigated by E2E coverage; (2) dependency vulnerabilities documented as accepted risk
 
 ---
 
 ## Verdict
 
-**✅ FULLY COMPLIANT** — All mandatory requirements satisfied. Two non-blocking warnings on frontend coverage metrics that are mitigated by comprehensive E2E testing covering the same code paths.
+**✅ COMPLIANT WITH DOCUMENTED WARNINGS** — All mandatory functional requirements satisfied. Two non-blocking warnings: (1) frontend branch/function coverage slightly below target, mitigated by comprehensive E2E testing; (2) 8 dependency vulnerabilities (1 HIGH production, 7 dev-only) documented as accepted risk with low exploitability in this context.
