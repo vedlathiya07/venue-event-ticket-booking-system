@@ -5,26 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from '../config/env.js';
 import { createDatabaseConnection } from './connection.js';
 import { runMigrations } from './migrator.js';
+import { initializeProductionData } from './production-init.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(__dirname, '../..');
 
-function daysFromNowIstIso(days: number, hourIst: number, minuteIst = 0): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  // IST is UTC+05:30 (330 minutes ahead of UTC)
-  const utcMinutes = hourIst * 60 + minuteIst - 330;
-  date.setUTCHours(0, utcMinutes, 0, 0);
-  return date.toISOString();
-}
-
 async function seed(): Promise<void> {
   const env = loadEnv();
 
-  // Prevent seed from running in production
-  if (env.NODE_ENV === 'production') {
+  // Allow seed in production only if SEED_DEMO_DATA is explicitly enabled
+  if (env.NODE_ENV === 'production' && !env.SEED_DEMO_DATA) {
     console.error('Seed script cannot run in production environment.');
-    console.error('Set NODE_ENV=development or remove NODE_ENV to run seed.');
+    console.error('Set SEED_DEMO_DATA=true to enable production seeding.');
     process.exit(1);
   }
 
@@ -36,6 +28,15 @@ async function seed(): Promise<void> {
 
   try {
     runMigrations(db);
+
+    // Use the shared production initialization for demo data
+    await initializeProductionData(db, {
+      SEED_DEMO_DATA: true,
+      ADMIN_EMAIL: undefined,
+      ADMIN_PASSWORD: undefined,
+    });
+
+    // Add development-only demo users and a sample booking
     const now = new Date().toISOString();
 
     const demoUsers = [
@@ -61,98 +62,9 @@ async function seed(): Promise<void> {
       ON CONFLICT(email) DO NOTHING
     `);
 
-    const demoEvents = [
-      {
-        id: 'evt-001',
-        eventCode: 'CON-2026-INDIE',
-        name: 'Greenhouse Sessions: Indie Acoustic Night',
-        venue: 'Botanical Amphitheatre, Bengaluru',
-        category: 'CONCERT',
-        description:
-          'An intimate open-air evening of stripped-back acoustic sets under the conservatory canopy.',
-        eventDate: daysFromNowIstIso(7, 19, 0),
-        ticketPrice: 79900,
-        availableSeats: 120,
-      },
-      {
-        id: 'evt-002',
-        eventCode: 'CONF-2026-CRAFT',
-        name: 'Software Craftspersonship Summit',
-        venue: 'Civic Convention Hall, Pune',
-        category: 'CONFERENCE',
-        description:
-          'Full-day practitioner conference on TDD, evolutionary architecture, and sustainable delivery.',
-        eventDate: daysFromNowIstIso(14, 10, 0),
-        ticketPrice: 249900,
-        availableSeats: 85,
-      },
-      {
-        id: 'evt-003',
-        eventCode: 'THE-2026-GLASS',
-        name: 'The Glass Conservatory',
-        venue: 'National Repertory Theatre, Mumbai',
-        category: 'THEATRE',
-        description:
-          'A contemporary two-act drama exploring memory, architecture, and family resilience.',
-        eventDate: daysFromNowIstIso(21, 19, 30),
-        ticketPrice: 95000,
-        availableSeats: 48,
-      },
-      {
-        id: 'evt-004',
-        eventCode: 'SPT-2026-METRO',
-        name: 'Metro Half Marathon & Track Finals',
-        venue: 'Central Athletics Stadium, Hyderabad',
-        category: 'SPORTS',
-        description:
-          'Morning 10K and 5K track finals featuring regional club relays.',
-        eventDate: daysFromNowIstIso(28, 6, 30),
-        ticketPrice: 60000,
-        availableSeats: 250,
-      },
-      {
-        id: 'evt-005',
-        eventCode: 'WKS-2026-CERAM',
-        name: 'Wheel-Thrown Stoneware Intensive',
-        venue: 'Kiln & Courtyard Studio, Ahmedabad',
-        category: 'WORKSHOP',
-        description:
-          'Hands-on weekend studio workshop covering centering, trimming, and matte mineral glazes.',
-        eventDate: daysFromNowIstIso(10, 11, 0),
-        ticketPrice: 149900,
-        availableSeats: 0,
-      },
-      {
-        id: 'evt-006',
-        eventCode: 'FST-2026-HARV',
-        name: 'Autumn Jazz & Harvest Courtyard',
-        venue: 'Old Mill Grounds, Kochi',
-        category: 'FESTIVAL',
-        description:
-          'Two stages of modern jazz quartets paired with regional roasters and culinary makers.',
-        eventDate: daysFromNowIstIso(35, 17, 0),
-        ticketPrice: 189900,
-        availableSeats: 160,
-      },
-    ];
-
-    const upsertEvent = db.prepare(`
-      INSERT INTO events (
-        id, event_code, name, venue, category, description,
-        event_date, ticket_price, available_seats, deleted_at, created_at, updated_at
-      ) VALUES (
-        @id, @eventCode, @name, @venue, @category, @description,
-        @eventDate, @ticketPrice, @availableSeats, NULL, @now, @now
-      )
-      ON CONFLICT(event_code) DO NOTHING
-    `);
-
-    const seedTx = db.transaction(() => {
+    const devTx = db.transaction(() => {
       for (const user of demoUsers) {
         upsertUser.run({ ...user, now });
-      }
-      for (const event of demoEvents) {
-        upsertEvent.run({ ...event, now });
       }
 
       const existingBooking = db
@@ -179,8 +91,8 @@ async function seed(): Promise<void> {
       }
     });
 
-    seedTx();
-    console.log('Seed completed successfully.');
+    devTx();
+    console.log('Development seed completed successfully.');
     console.log('Demo User:  user@venue.dev / User@1234');
     console.log('Demo Admin: admin@venue.dev / Admin@1234');
   } finally {

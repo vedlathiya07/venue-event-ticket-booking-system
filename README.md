@@ -220,6 +220,50 @@ The production server:
 - Migrations are transactional and idempotent
 - Backup: copy `venue.sqlite`, `venue.sqlite-wal`, `venue.sqlite-shm`
 
+### Render Free Tier Deployment
+
+#### Prerequisites
+- GitHub repository connected to Render
+- Render Web Service (free tier)
+
+#### Environment Variables (Render Dashboard)
+```bash
+# Required
+NODE_ENV=production
+JWT_SECRET=<generate-with-openssl-rand-hex-32>
+DATABASE_PATH=/opt/render/project/src/data/venue.sqlite
+PORT=4000
+CORS_ORIGIN=https://your-app.onrender.com
+COOKIE_SECURE=true
+
+# Optional: Demo data seeding
+SEED_DEMO_DATA=true
+
+# Optional: Admin provisioning (both required together)
+ADMIN_EMAIL=admin@yourdomain.com
+ADMIN_PASSWORD=<secure-password>
+```
+
+#### Render-Specific Configuration
+1. **Build Command**: `npm ci && npm run build`
+2. **Start Command**: `node apps/api/dist/server.js`
+3. **Database Path**: Use absolute path `/opt/render/project/src/data/venue.sqlite`
+4. **Persistence**: Free tier provides **ephemeral filesystem** - database persists only while service runs. For production, use Render's managed PostgreSQL or external database.
+
+#### Render Filesystem Limitations (Free Tier)
+- ⚠️ **Ephemeral storage**: SQLite database is lost on service restart/deploy
+- ⚠️ **No persistent volumes** on free tier
+- ✅ **Workaround**: Enable `SEED_DEMO_DATA=true` to auto-seed 30 demo events on each startup (idempotent)
+- ✅ **Admin provisioning**: Set `ADMIN_EMAIL` + `ADMIN_PASSWORD` for persistent admin access
+
+#### Production Hardening Checklist
+- [ ] Generate strong `JWT_SECRET` (64+ chars): `openssl rand -hex 32`
+- [ ] Set `CORS_ORIGIN` to your Render URL
+- [ ] Enable `COOKIE_SECURE=true` for HTTPS
+- [ ] Set `SEED_DEMO_DATA=true` for demo events
+- [ ] Configure `ADMIN_EMAIL` + `ADMIN_PASSWORD` for admin access
+- [ ] Verify `NODE_ENV=production`
+
 ---
 
 ## 📊 Performance

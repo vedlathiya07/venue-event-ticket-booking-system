@@ -20,6 +20,12 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((val) => val === 'true'),
+  SEED_DEMO_DATA: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((val) => val === 'true'),
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(8).optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
@@ -35,6 +41,10 @@ export function loadEnv(): EnvConfig {
     parsed.data.JWT_SECRET === 'dev-only-venue-secret-change-in-production'
   ) {
     throw new Error('JWT_SECRET must be explicitly configured in production');
+  }
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = parsed.data;
+  if ((ADMIN_EMAIL && !ADMIN_PASSWORD) || (!ADMIN_EMAIL && ADMIN_PASSWORD)) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must both be set or both be omitted');
   }
   return parsed.data;
 }
