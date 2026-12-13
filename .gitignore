@@ -42,3 +42,5 @@ Thumbs.db
 .idea/
 *.log
 npm-debug.log*
+
+apps/web/bundle-analysis.html
